@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Agente Triplo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --desk: #1f2321;
+      --paper: #f3ede0;
+      --paper-alt: #ebe2ce;
+      --manila: #dcc89c;
+      --manila-dark: #c9b27e;
+      --ink: #191815;
+      --ink-muted: #524d44;
+      --red: #a61c1c;
+      --red-soft: #f5d8d6;
+      --blue: #1b4965;
+      --blue-soft: #d6e4ee;
+      --amber: #8a5a00;
+      --amber-soft: #f5e5c1;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      color: var(--ink);
+      background-color: var(--desk);
+      background-image:
+        radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0),
+        radial-gradient(rgba(0,0,0,0.35) 1px, transparent 0),
+        linear-gradient(180deg, #252a27 0%, #171a18 100%);
+      background-size: 24px 24px, 19px 19px, 100% 100%;
+      background-position: 0 0, 11px 7px, 0 0;
+      overflow-x: hidden;
+    }
+
+    .font-head { font-family: 'Oswald', Impact, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+    .font-type { font-family: 'Special Elite', 'IBM Plex Mono', monospace; }
+
+    .paper {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 rgba(10, 10, 9, 0.72);
+      position: relative;
+    }
+
+    .paper-ruled {
+      background-color: var(--paper);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(27, 73, 101, 0.09) 28px
+      );
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 rgba(10, 10, 9, 0.72);
+    }
+
+    .manila {
+      background: var(--manila);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 rgba(10, 10, 9, 0.72);
+    }
+
+    .card-flat {
+      background: var(--paper-alt);
+      border: 2px solid var(--ink);
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .btn-ink:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(0,0,0,0.55); }
+    .btn-ink:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(0,0,0,0.55); }
+    .btn-ink:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    .btn-paper {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .btn-paper:hover:not(:disabled) { background: #fffaf0; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .btn-paper:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-paper:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff8f0;
+      border: 2px solid var(--ink);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .btn-red:hover:not(:disabled) { background: #8f1616; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .btn-red:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-red:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #f4f8fb;
+      border: 2px solid var(--ink);
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 3px 3px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .btn-blue:hover:not(:disabled) { background: #143950; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+    .btn-blue:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-blue:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+
+    .stamp {
+      display: inline-block;
+      border: 3px solid currentColor;
+      padding: 0.18rem 0.65rem;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+      opacity: 0.92;
+    }
+
+    .tape {
+      position: absolute;
+      width: 68px;
+      height: 18px;
+      background: rgba(235, 224, 185, 0.72);
+      border: 1px solid rgba(25, 24, 21, 0.18);
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      pointer-events: none;
+    }
+
+    .field {
+      width: 100%;
+      background: #fffcf5;
+      border: 2px solid var(--ink);
+      color: var(--ink);
+      padding: 0.6rem 0.75rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .field:focus { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+    .badge-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge-red {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--red-soft);
+      color: var(--red);
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge-amber {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    @keyframes enterPaper {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .enter { animation: enterPaper 0.2s ease-out forwards; }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(2.1) rotate(-11deg); }
+      75% { opacity: 1; transform: scale(0.94) rotate(-2deg); }
+      100% { opacity: 0.94; transform: scale(1) rotate(-3deg); }
+    }
+    .stamp-slam { animation: stampSlam 0.3s cubic-bezier(0.2, 0.85, 0.2, 1) forwards; }
+
+    @keyframes slipIn {
+      0% { opacity: 0; transform: translateY(-20px) rotate(-5deg); }
+      100% { opacity: 1; transform: translateY(0) rotate(-1deg); }
+    }
+    .slip-in { animation: slipIn 0.28s ease-out forwards; }
+
+    .no-select { user-select: none; -webkit-user-select: none; }
+    .dossier-tab {
+      border: 2px solid var(--ink);
+      border-bottom: none;
+      padding: 0.45rem 0.9rem;
+      font-family: 'Oswald', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TOP FILE BAR -->
+  <header class="sticky top-0 z-30 bg-[#171a18]/95 border-b-2 border-[#0e100f] text-[#f3ede0]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 bg-[#a61c1c] border-2 border-[#f3ede0] flex items-center justify-center font-head font-bold text-sm text-[#f3ede0] shrink-0">
+          3A
+        </div>
+        <div class="truncate">
+          <div class="font-head text-lg leading-none tracking-wider">Agente Triplo</div>
+          <div class="text-[10px] text-[#b9b2a4] hidden sm:block">Arquivo de Operações · 5 a 9 jogadores</div>
+        </div>
+      </div>
+
+      <div id="headerRoomBadge" class="hidden items-center gap-2 bg-[#dcc89c] text-[#191815] border-2 border-[#0e100f] px-2.5 py-0.5 text-xs font-bold">
+        <span>SALA <strong id="headerRoomCode" class="tracking-widest">----</strong></span>
+        <button id="btnCopyRoomHeader" type="button" class="hover:opacity-70" title="Copiar código">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenRef" type="button" class="px-2.5 py-1 border border-[#7c7567] text-[#f3ede0] hover:bg-[#2a2f2c] text-xs font-head tracking-wider flex items-center gap-1">
+          <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Dossiê</span>
+        </button>
+        <button id="btnOpenRules" type="button" class="px-2.5 py-1 border border-[#7c7567] text-[#f3ede0] hover:bg-[#2a2f2c] text-xs font-head tracking-wider flex items-center gap-1">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Regras</span>
+        </button>
+        <button id="btnMute" type="button" class="p-1.5 border border-[#7c7567] text-[#f3ede0] hover:bg-[#2a2f2c]" title="Som">
+          <i id="iconSound" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="btnLeave" type="button" class="hidden px-2.5 py-1 bg-[#a61c1c] border border-[#f3ede0] text-[#f3ede0] hover:bg-[#8c1616] text-xs font-head tracking-wider">
+          Sair
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOASTS -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <!-- MAIN -->
+  <main id="appRoot" class="max-w-4xl mx-auto px-3 sm:px-5 py-5 sm:py-7 pb-20"></main>
+
+  <!-- MODAL: REGRAS -->
+  <div id="modalRules" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3">
+    <div class="paper max-w-xl w-full max-h-[86vh] flex flex-col enter">
+      <div class="px-5 py-3.5 bg-[#dcc89c] border-b-2 border-[#191815] flex items-center justify-between">
+        <div>
+          <h2 class="font-head text-xl font-bold leading-none">Manual de Campo</h2>
+          <p class="text-[11px] text-[#524d44] mt-0.5">Procedimento padrão da operação</p>
+        </div>
+        <button data-close="modalRules" class="p-1 border-2 border-[#191815] bg-[#f3ede0] hover:bg-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs leading-relaxed">
+        <div class="p-3 bg-[#d6e4ee] border-2 border-[#191815]">
+          <strong class="font-head text-sm text-[#1b4965] block mb-0.5">O Serviço (Azul)</strong>
+          Descubra e prenda <strong>um agente da VIRUS</strong> na votação. Se prenderem alguém do Serviço ou houver empate (com VIRUS em jogo), a VIRUS vence.
+        </div>
+        <div class="p-3 bg-[#f5d8d6] border-2 border-[#191815]">
+          <strong class="font-head text-sm text-[#a61c1c] block mb-0.5">VIRUS (Vermelho)</strong>
+          Os infiltrados recebem uma lista com seus parceiros (atenção a papéis como <em>Agente Triplo</em> e <em>Renegado</em>). Mantenham o disfarce e convençam o grupo a prender um inocente.
+        </div>
+        <ol class="space-y-2 list-decimal list-inside">
+          <li><strong>Briefing:</strong> cada jogador confere sua equipe e papel em segredo.</li>
+          <li><strong>Operações:</strong> 1 por jogador. Revelam pistas, trocam lados ou criam objetivos ocultos. Mentir sobre o resultado faz parte do jogo.</li>
+          <li><strong>Discussão (120s):</strong> debate aberto para acusações e alianças.</li>
+          <li><strong>Votação secreta:</strong> todos votam em alguém para prender (<em>Desertor do Serviço</em> não vota).</li>
+          <li><strong>Apuração:</strong> cédulas abertas uma a uma. Em seguida o dossiê completo revela trocas e vencedores.</li>
+        </ol>
+        <div class="pt-2 border-t border-dashed border-[#8a8272] text-[11px] text-[#524d44]">
+          Proporção oficial: 5–6 jogadores = 2 VIRUS &nbsp;|&nbsp; 7–9 jogadores = 3 VIRUS (teste com 3–4 = 1 VIRUS). Máximo de agendas ocultas: 33% da mesa.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DOSSIÊ -->
+  <div id="modalRef" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3">
+    <div class="paper max-w-2xl w-full max-h-[86vh] flex flex-col enter">
+      <div class="px-5 py-3.5 bg-[#dcc89c] border-b-2 border-[#191815] flex items-center justify-between gap-2">
+        <div>
+          <h2 class="font-head text-xl font-bold leading-none">Dossiê de Referência</h2>
+          <p class="text-[11px] text-[#524d44] mt-0.5">15 operações, 8 papéis e efeitos de status</p>
+        </div>
+        <button data-close="modalRef" class="p-1 border-2 border-[#191815] bg-[#f3ede0] hover:bg-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="px-5 pt-3 flex gap-1.5 border-b-2 border-[#191815] bg-[#ebe2ce]">
+        <button data-reftab="ops" class="dossier-tab bg-[#f3ede0]">Operações (15)</button>
+        <button data-reftab="roles" class="dossier-tab bg-[#c9b27e]">Papéis (8)</button>
+        <button data-reftab="status" class="dossier-tab bg-[#c9b27e]">Status</button>
+      </div>
+      <div id="refBody" class="p-4 sm:p-5 overflow-y-auto space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. DADOS OFICIAIS DO JOGO (EXTRAÍDOS DE D:\x.apk — TRIPLE AGENT)
+    // =========================================================================
+    const BASE_TEAM_SCORE = 0.36;
+    const MAX_HIDDEN_RATIO = 0.33;
+    const RED_COUNT_TABLE = { 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 4 };
+
+    const PROFILE_COLORS = [
+      { id: 'blue', hex: '#1b4965', name: 'Azul' },
+      { id: 'red', hex: '#a61c1c', name: 'Vermelho' },
+      { id: 'green', hex: '#2f5d3b', name: 'Verde' },
+      { id: 'ochre', hex: '#9a6b08', name: 'Ocre' },
+      { id: 'plum', hex: '#5c2d5e', name: 'Vinho' },
+      { id: 'slate', hex: '#3e4c59', name: 'Chumbo' },
+      { id: 'rust', hex: '#8c3b1e', name: 'Ferrugem' },
+      { id: 'teal', hex: '#1f5e5b', name: 'Petróleo' },
+      { id: 'ink', hex: '#191815', name: 'Tinta' }
+    ];
+
+    const BOT_NAMES = ['Moraes', 'Vega', 'Sombra', 'Lira', 'Kael', 'Dante', 'Nora', 'Borges', 'Iris'];
+
+    const ROLES = [
+      {
+        id: 'NormalBlue', name: 'Agente do Serviço', faction: 'Blue', basic: true, score: 0,
+        short: 'Agente leal do Serviço.',
+        instructions: 'Encontre e prenda o agente duplo entre vocês. Pode haver mais de um.'
+      },
+      {
+        id: 'NormalRed', name: 'Agente da VIRUS', faction: 'Red', basic: true, score: 0,
+        short: 'Agente duplo da VIRUS.',
+        instructions: 'Mantenha seu disfarce e faça o Serviço prender um de seus próprios agentes.'
+      },
+      {
+        id: 'FakeBlue', name: 'Agente Renegado', faction: 'Red', basic: false, score: 0.5,
+        short: 'VIRUS oculto dos outros VIRUS.',
+        special: 'Os outros agentes da VIRUS NÃO sabem que você está do lado deles.'
+      },
+      {
+        id: 'FakeRed', name: 'Agente Triplo', faction: 'Blue', basic: false, score: 0.5,
+        short: 'Serviço que aparece na lista da VIRUS.',
+        special: 'Os agentes da VIRUS acham que você é aliado, mas você trabalha para o Serviço.'
+      },
+      {
+        id: 'LyingRed', name: 'Agente Infiltrado', faction: 'Red', basic: false, score: -0.5,
+        short: 'VIRUS que aparece como Serviço.',
+        special: 'Sempre que alguém verificar sua equipe, você aparece como Serviço.'
+      },
+      {
+        id: 'LyingBlue', name: 'Agente Suspeito', faction: 'Blue', basic: false, score: -0.5,
+        short: 'Serviço que aparece como VIRUS.',
+        special: 'Sempre que alguém verificar sua equipe, você aparece como VIRUS.'
+      },
+      {
+        id: 'LoyalBlue', name: 'Lealista do Serviço', faction: 'Blue', basic: false, score: 0.5,
+        short: 'Imune a troca de equipe.',
+        special: 'Qualquer operação que tente mudar sua equipe será cancelada.'
+      },
+      {
+        id: 'LoyalRed', name: 'Lealista da VIRUS', faction: 'Red', basic: false, score: -0.5,
+        short: 'Imune a troca de equipe.',
+        special: 'Qualquer operação que tente mudar sua equipe será cancelada.'
+      }
+    ];
+
+    const OPERATIONS = [
+      {
+        id: 'Grudge', pack: 'Base', name: 'Rancor', hidden: true, category: 1, minPlayers: 0, minOrder: 0, icon: 'flame',
+        desc: '$PLAYER$ guarda rancor de alguém. Só vence se o alvo sorteado for preso.',
+        tip: 'Tente dizer aos outros que recebeu uma Dica Secreta contra seu alvo.'
+      },
+      {
+        id: 'Infatuation', pack: 'Base', name: 'Paixão', hidden: true, category: 1, minPlayers: 0, minOrder: 0, icon: 'heart',
+        desc: '$PLAYER$ se apaixona por alguém. Só vence se o alvo vencer.',
+        tip: 'Descubra a equipe do seu alvo e ajude-o a vencer.'
+      },
+      {
+        id: 'Strain', pack: 'Base', name: 'Bode Expiatório', hidden: true, category: 1, minPlayers: 0, minOrder: 0, icon: 'crosshair',
+        desc: '$PLAYER$ recebeu ordens especiais: só vence se for preso (os demais perdem).',
+        tip: 'Acuse a pessoa menos suspeita ou diga que trocou de equipe.'
+      },
+      {
+        id: 'Flip', pack: 'Base', name: 'Agente Adormecido', hidden: true, category: 0, minPlayers: 5, minOrder: 0, icon: 'refresh-cw',
+        desc: '$PLAYER$ troca de lado (Serviço ↔ VIRUS). Lealistas ignoram.',
+        tip: 'Espere um pouco antes de revelar ou mentir sobre a troca.'
+      },
+      {
+        id: 'HiddenOneRandom', pack: 'Base', name: 'Dica Secreta', hidden: true, category: 0, minPlayers: 0, minOrder: 0, icon: 'phone-call',
+        desc: '$PLAYER$ descobre a equipe aparente de outro agente aleatório.',
+        tip: 'Minta sobre o que ouviu para testar a reação do alvo.'
+      },
+      {
+        id: 'OneRandom', pack: 'Base', name: 'Dica Anônima', hidden: false, category: 0, minPlayers: 0, minOrder: 0, icon: 'mail',
+        desc: 'A fonte de $PLAYER$ revela a equipe aparente de outro agente aleatório.',
+        tip: 'Você pode contar a verdade ou inventar outro nome.'
+      },
+      {
+        id: 'Share', pack: 'Base', name: 'Confissão', hidden: false, category: 0, minPlayers: 0, minOrder: 0, icon: 'eye',
+        desc: '$PLAYER$ escolhe 1 agente para mostrar sua equipe REAL.',
+        tip: 'O escolhido verá sua facção verdadeira atual.'
+      },
+      {
+        id: 'Detector', pack: 'Base', name: 'Inteligência Secreta', hidden: false, category: 0, minPlayers: 4, minOrder: 0, icon: 'radar',
+        desc: '$PLAYER$ escolhe 2 agentes e descobre se pelo menos um é (aparentemente) da VIRUS.',
+        tip: 'Respeita disfarces de Infiltrado e Suspeito.'
+      },
+      {
+        id: 'TwoFriends', pack: 'Base', name: 'Fotografias Antigas', hidden: false, category: 0, minPlayers: 5, minOrder: 0, icon: 'camera',
+        desc: '$PLAYER$ vê 2 agentes que começaram a partida na mesma agência.',
+        tip: 'Mostra a facção aparente inicial (antes de trocas).'
+      },
+      {
+        id: 'OneOfTwo', pack: 'Base', name: 'Inteligência Dinamarquesa', hidden: false, category: 0, minPlayers: 4, minOrder: 0, icon: 'radio',
+        desc: '$PLAYER$ vê 2 nomes: um é da VIRUS e o outro é do Serviço.',
+        tip: 'Não revela quem é de qual lado.'
+      },
+      {
+        id: 'Swap', pack: 'DeepCover', name: 'Troca de Espiões', hidden: false, category: 0, minPlayers: 5, minOrder: 0, icon: 'repeat',
+        desc: '$PLAYER$ troca secretamente de agência com outro agente. Lealistas cancelam a troca.',
+        tip: 'As trocas aparecem no dossiê final.'
+      },
+      {
+        id: 'Defect', pack: 'DeepCover', name: 'Desertor', hidden: false, category: 0, minPlayers: 0, minOrder: 0, icon: 'user-minus',
+        desc: '$PLAYER$ pode desertar. Desertor da VIRUS perde se levar voto da VIRUS; do Serviço não vota.',
+        tip: 'Lealistas não podem desertar.'
+      },
+      {
+        id: 'Undercover', pack: 'DeepCover', name: 'Disfarce Profundo', hidden: false, category: 0, minPlayers: 5, minOrder: 0, icon: 'search',
+        desc: '$PLAYER$ investiga 1 agente. Se for VIRUS real e aparente, $PLAYER$ se junta à VIRUS.',
+        tip: 'Contra Infiltrado/Suspeito o resultado fica inconclusivo.'
+      },
+      {
+        id: 'InfoForTwo', pack: 'DeepCover', name: 'Encontro Infeliz', hidden: false, category: 0, minPlayers: 0, minOrder: 0, icon: 'users',
+        desc: '$PLAYER$ escolhe 1 agente. Ambos veem se os dois ou só um é da VIRUS.',
+        tip: 'A informação é compartilhada entre os dois.'
+      },
+      {
+        id: 'ChooseVoteShield', pack: 'DeepCover', name: 'Prova Incriminadora', hidden: false, category: 0, minPlayers: 0, minOrder: 2, icon: 'shield-alert',
+        desc: '$PLAYER$ escolhe outro jogador, que dá +1 voto extra ou +1 escudo contra voto.',
+        tip: 'Entra a partir da 3ª operação.'
+      }
+    ];
+
+    const PRESETS = [
+      { id: 'Beginner', name: 'Iniciante', ops: ['Grudge','Infatuation','Share','Detector','Strain','Flip','HiddenOneRandom','TwoFriends','OneOfTwo','OneRandom'] },
+      { id: 'All', name: 'Completo (15)', ops: OPERATIONS.map(o => o.id) },
+      { id: 'NoSwap', name: 'Sem Trocas', ops: ['Grudge','Infatuation','Share','Detector','Strain','HiddenOneRandom','TwoFriends','OneOfTwo','OneRandom','InfoForTwo','ChooseVoteShield'] },
+      { id: 'NoHidden', name: 'Sem Ocultas', ops: ['Share','Detector','Swap','TwoFriends','OneOfTwo','OneRandom','Defect','Undercover','InfoForTwo','ChooseVoteShield'] }
+    ];
+
+    const STATUS_INFO = {
+      Dead: { name: 'Preso', icon: 'lock', desc: 'Preso na votação final.' },
+      Strain: { name: 'Bode Expiatório', icon: 'crosshair', desc: 'Só vencia se fosse preso.' },
+      Infected: { name: 'Adormecido (VIRUS)', icon: 'refresh-cw', desc: 'Trocou para a VIRUS.' },
+      Cured: { name: 'Adormecido (Serviço)', icon: 'refresh-cw', desc: 'Trocou para o Serviço.' },
+      Swap: { name: 'Trocado', icon: 'repeat', desc: 'Trocou de agência com outro jogador.' },
+      SwapTarget: { name: 'Alvo da Troca', icon: 'repeat', desc: 'Teve sua agência trocada.' },
+      Grudge: { name: 'Rancor', icon: 'flame', desc: 'Só vencia se o alvo fosse preso.' },
+      GrudgeTarget: { name: 'Alvo do Rancor', icon: 'flame', desc: 'Era alvo do rancor de alguém.' },
+      Infatuation: { name: 'Paixão', icon: 'heart', desc: 'Só vencia se o alvo vencesse.' },
+      InfatuationTarget: { name: 'Objeto da Paixão', icon: 'heart', desc: 'Outro agente dependia da sua vitória.' },
+      Undercover: { name: 'Fundo Demais', icon: 'search', desc: 'Seguiu um VIRUS e mudou de lado.' },
+      FakeRed: { name: 'Agente Triplo', icon: 'user-check', desc: 'Aparecia na lista da VIRUS mesmo sendo Serviço.' },
+      FakeBlue: { name: 'Agente Renegado', icon: 'user-x', desc: 'Não aparecia na lista da VIRUS.' },
+      Loyal: { name: 'Lealista', icon: 'shield', desc: 'Imune a troca de equipe.' },
+      LyingRed: { name: 'Agente Infiltrado', icon: 'eye-off', desc: 'Aparecia como Serviço em verificações.' },
+      LyingBlue: { name: 'Agente Suspeito', icon: 'alert-triangle', desc: 'Aparecia como VIRUS em verificações.' },
+      RedDefector: { name: 'Desertor da VIRUS', icon: 'user-minus', desc: 'Perdia se recebesse voto de um VIRUS.' },
+      BlueDefector: { name: 'Desertor do Serviço', icon: 'user-minus', desc: 'Não podia votar na acusação.' }
+    };
+
+    const getRole = id => ROLES.find(r => r.id === id) || ROLES[0];
+    const getOp = id => OPERATIONS.find(o => o.id === id);
+
+    // =========================================================================
+    // 2. AUDIO SINTÉTICO (WEB AUDIO API)
+    // =========================================================================
+    const Sound = {
+      ctx: null,
+      muted: false,
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+      tone(freq, dur, type = 'sine', vol = 0.07, delay = 0, slideTo = null) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      click() { this.tone(420, 0.045, 'square', 0.04, 0, 260); },
+      flip() { this.tone(240, 0.08, 'triangle', 0.05, 0, 410); },
+      stamp() {
+        this.tone(130, 0.12, 'sawtooth', 0.09, 0, 48);
+        this.tone(82, 0.15, 'triangle', 0.10, 0.02, 38);
+      },
+      tick() { this.tone(920, 0.025, 'square', 0.03); },
+      ding() { this.tone(760, 0.18, 'sine', 0.06); this.tone(1020, 0.25, 'sine', 0.05, 0.07); },
+      gavel() { this.tone(175, 0.12, 'triangle', 0.11, 0, 62); this.tone(175, 0.14, 'triangle', 0.11, 0.16, 58); },
+      winBlue() { [440, 554, 659].forEach((f, i) => this.tone(f, 0.26, 'triangle', 0.07, i * 0.09)); },
+      winRed() { [294, 277, 220].forEach((f, i) => this.tone(f, 0.30, 'sawtooth', 0.055, i * 0.11)); }
+    };
+
+    // =========================================================================
+    // 3. UTILIDADES
+    // =========================================================================
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const rand = n => Math.floor(Math.random() * n);
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = rand(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 4 }, () => chars[rand(chars.length)]).join('');
+    }
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toastContainer');
+      const cls = {
+        info: 'bg-[#f3ede0] text-[#191815] border-[#191815]',
+        success: 'bg-[#d9ead3] text-[#1e4620] border-[#191815]',
+        error: 'bg-[#f5d8d6] text-[#7a1212] border-[#191815]',
+        warn: 'bg-[#f5e5c1] text-[#6b4400] border-[#191815]'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2.5 border-2 text-xs font-bold shadow-[4px_4px_0_#0e100f] enter ${cls[type] || cls.info}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.2s ease';
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg, 'success')).catch(() => fallbackCopy(text, okMsg));
+      } else fallbackCopy(text, okMsg);
+    }
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(okMsg, 'success'); }
+      catch { showToast('Copie: ' + text, 'warn'); }
+      ta.remove();
+    }
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function factionBadge(faction, label = null) {
+      const isRed = faction === 'Red';
+      return `<span class="${isRed ? 'badge-red' : 'badge-blue'}">${esc(label || (isRed ? 'VIRUS' : 'SERVIÇO'))}</span>`;
+    }
+
+    let myProfile = { name: 'Agente', color: PROFILE_COLORS[0].hex };
+    try {
+      const sp = JSON.parse(localStorage.getItem('at_profile') || 'null');
+      if (sp && sp.name) myProfile = sp;
+    } catch {}
+    const saveProfile = () => { try { localStorage.setItem('at_profile', JSON.stringify(myProfile)); } catch {} };
+
+    // =========================================================================
+    // 4. ESTADO E REDE P2P (PEERJS)
+    // =========================================================================
+    const Net = {
+      peer: null,
+      roomCode: null,
+      isHost: false,
+      myPlayerId: 'local-0',
+      hostConn: null,
+      clientConns: new Map(),
+      destroyed: false
+    };
+
+    let timers = { bot: null, discuss: null, reveal: null };
+    let localUi = {
+      revealedForKey: null,
+      pickedIds: [],
+      defectChoice: 'stay',
+      shieldChoice: 'shield',
+      showChat: false,
+      unreadChat: 0,
+      lobbyTab: 'players'
+    };
+
+    let state = createEmptyState();
+
+    function createEmptyState() {
+      return {
+        mode: 'solo',
+        phase: 'home',
+        roomCode: null,
+        settings: {
+          roleMode: 'Balanced',
+          enabledRoles: ROLES.filter(r => !r.basic).map(r => r.id),
+          enabledOps: OPERATIONS.map(o => o.id),
+          presetId: 'All',
+          discussionSeconds: 120,
+          imperfectVirusInfo: false
+        },
+        players: [],
+        briefingQueue: [],
+        briefingDoneIds: [],
+        opQueue: [],
+        opIdx: 0,
+        activeOp: null,
+        opHistory: [],
+        discussEndAt: 0,
+        discussPausedLeft: null,
+        voteQueue: [],
+        votes: [],
+        votedPlayerIds: [],
+        ballotSequence: [],
+        ballotShownCount: 0,
+        voteKilledId: null,
+        winningTeam: null,
+        specialResults: [],
+        chat: [],
+        viewPlayerId: null
+      };
+    }
+
+    function clearTimers() {
+      if (timers.bot) { clearTimeout(timers.bot); timers.bot = null; }
+      if (timers.discuss) { clearInterval(timers.discuss); timers.discuss = null; }
+      if (timers.reveal) { clearTimeout(timers.reveal); timers.reveal = null; }
+    }
+
+    const getPlayer = id => state.players.find(p => p.id === id);
+    const getRedCount = (n = state.players.length) => RED_COUNT_TABLE[n] ?? Math.max(1, Math.round(n * BASE_TEAM_SCORE));
+    const checkFaction = p => p.apparentFaction || p.faction;
+    const checkInitialFaction = p => p.apparentFaction || p.initialFaction;
+    const hasStatus = (p, tag) => p.statuses.includes(tag);
+    function addStatus(p, tag, targetId = null) {
+      if (!p.statuses.includes(tag)) p.statuses.push(tag);
+      if (targetId) p.statusTargets[tag] = targetId;
+    }
+    function setFaction(p, newFaction) {
+      if (p.faction && (hasStatus(p, 'Loyal') || newFaction === p.faction)) return false;
+      if (!p.faction) p.initialFaction = newFaction;
+      p.faction = newFaction;
+      return true;
+    }
+
+    function playerHasWon(p, visited = new Set()) {
+      if (visited.has(p.id)) return false;
+      visited.add(p.id);
+      const killed = state.voteKilledId ? getPlayer(state.voteKilledId) : null;
+      if (p.overrideWin) {
+        if (p.overrideWin.type === 'Strain') return killed !== null && killed.id === p.id;
+        if (p.overrideWin.type === 'Grudge') return killed !== null && killed.id === p.overrideWin.targetId;
+        if (p.overrideWin.type === 'Infatuation') {
+          const t = getPlayer(p.overrideWin.targetId);
+          return t ? playerHasWon(t, visited) : false;
+        }
+      }
+      if (hasStatus(p, 'RedDefector')) {
+        const hitByRed = state.votes.some(v => {
+          if (v.forId !== p.id || !v.fromId) return false;
+          const voter = getPlayer(v.fromId);
+          return voter && voter.faction === 'Red';
+        });
+        if (hitByRed) return false;
+      }
+      const redCount = state.players.filter(x => x.faction === 'Red').length;
+      if (p.faction === 'Blue') {
+        return (killed !== null && killed.faction !== 'Blue' && !hasStatus(killed, 'Strain')) ||
+               (killed === null && redCount === 0);
+      }
+      return killed === null || (killed.faction === 'Blue' && !hasStatus(killed, 'Strain'));
+    }
+
+    // =========================================================================
+    // 5. MOTOR DO JOGO
+    // =========================================================================
+    function buildVirusListFor(p) {
+      if (p.faction !== 'Red') return null;
+      const candidates = shuffle(state.players.filter(o =>
+        o.id !== p.id && ((o.faction === 'Red' && !hasStatus(o, 'FakeBlue')) || hasStatus(o, 'FakeRed'))
+      ));
+      const shown = state.settings.imperfectVirusInfo ? candidates.slice(0, 1) : candidates;
+      const redCount = getRedCount();
+      let note = '';
+      if (shown.length === 0) note = 'Você não conhece a identidade deles.';
+      else if (shown.length > redCount - 1) note = 'Espera... há mais nomes nesta lista do que deveria.';
+      else if (shown.length < redCount - 1) note = 'Espera... há menos nomes nesta lista do que deveria.';
+      return { expectedOthers: Math.max(0, redCount - 1), names: shown.map(x => x.name), note };
+    }
+
+    function startMatch() {
+      if (state.players.length < 3) return showToast('Mínimo de 3 jogadores (recomendado: 5–9).', 'warn');
+      if (state.settings.enabledOps.length < state.players.length) return showToast(`Ative pelo menos ${state.players.length} operações.`, 'warn');
+
+      clearTimers();
+      state.players.forEach(p => {
+        p.initialFaction = null; p.faction = null; p.apparentFaction = null; p.roleId = null;
+        p.statuses = []; p.statusTargets = {}; p.overrideWin = null; p.protectedVotes = 0;
+        p.virusList = null; p.usedOps = [];
+      });
+
+      const n = state.players.length;
+      const redN = getRedCount(n);
+      const factions = shuffle(Array.from({ length: n }, (_, i) => i < redN ? 'Red' : 'Blue'));
+      const randPlayers = shuffle(state.players);
+
+      let balanceDiff = BASE_TEAM_SCORE - (redN / n);
+      const sigma = 0.2;
+      const twoSigmaSq = 2 * sigma * sigma;
+      const normFactor = Math.sqrt(twoSigmaSq * Math.PI);
+
+      const basicBlue = getRole('NormalBlue');
+      const basicRed = getRole('NormalRed');
+      const specialsBlue = ROLES.filter(r => !r.basic && r.faction === 'Blue');
+      const specialsRed = ROLES.filter(r => !r.basic && r.faction === 'Red');
+      const customBlueQueue = state.settings.roleMode === 'Custom'
+        ? shuffle(specialsBlue.filter(r => state.settings.enabledRoles.includes(r.id))) : [];
+      const customRedQueue = state.settings.roleMode === 'Custom'
+        ? shuffle(specialsRed.filter(r => state.settings.enabledRoles.includes(r.id))) : [];
+
+      randPlayers.forEach((p, idx) => {
+        const fac = factions[idx];
+        const basic = fac === 'Blue' ? basicBlue : basicRed;
+        let chosen = basic;
+
+        if (fac === 'Blue' && customBlueQueue.length > 0) chosen = customBlueQueue.shift();
+        else if (fac === 'Red' && customRedQueue.length > 0) chosen = customRedQueue.shift();
+        else if (state.settings.roleMode === 'Balanced') {
+          const pool = fac === 'Blue' ? specialsBlue : specialsRed;
+          const cards = [{ role: basic, weight: 1.0 }];
+          let totalW = 1.0;
+          pool.forEach(sr => {
+            const w = Math.exp(-Math.pow(-sr.score - balanceDiff, 2) / twoSigmaSq) / normFactor;
+            cards.push({ role: sr, weight: w });
+            totalW += w;
+          });
+          let pick = Math.random() * totalW;
+          for (let k = 0; k < cards.length; k++) {
+            if (pick <= cards[k].weight || k === cards.length - 1) {
+              chosen = cards[k].role;
+              balanceDiff += chosen.score || 0;
+              break;
+            }
+            pick -= cards[k].weight;
+          }
+        }
+
+        p.roleId = chosen.id;
+        setFaction(p, chosen.faction);
+        if (chosen.id === 'LyingRed') { addStatus(p, 'LyingRed'); p.apparentFaction = 'Blue'; }
+        else if (chosen.id === 'LyingBlue') { addStatus(p, 'LyingBlue'); p.apparentFaction = 'Red'; }
+        else if (chosen.id === 'LoyalBlue' || chosen.id === 'LoyalRed') addStatus(p, 'Loyal');
+        else if (chosen.id === 'FakeBlue') addStatus(p, 'FakeBlue');
+        else if (chosen.id === 'FakeRed') addStatus(p, 'FakeRed');
+      });
+
+      state.players.forEach(p => { p.virusList = buildVirusListFor(p); });
+
+      state.briefingQueue = state.players.map(p => p.id);
+      state.briefingDoneIds = state.players.filter(p => p.isBot).map(p => p.id);
+      state.opQueue = shuffle(state.players.map(p => p.id));
+      state.opIdx = 0; state.activeOp = null; state.opHistory = [];
+      state.votes = []; state.votedPlayerIds = []; state.ballotSequence = [];
+      state.ballotShownCount = 0; state.voteKilledId = null; state.winningTeam = null;
+      state.specialResults = []; state.discussEndAt = 0; state.discussPausedLeft = null;
+      localUi.revealedForKey = null; localUi.pickedIds = [];
+
+      state.phase = 'briefing';
+      Sound.stamp();
+      syncAndRender();
+    }
+
+    function handleBriefingConfirm(playerId) {
+      if (state.phase !== 'briefing') return;
+      if (state.mode === 'local') {
+        state.briefingQueue.shift();
+        localUi.revealedForKey = null;
+        Sound.flip();
+        if (state.briefingQueue.length === 0) beginOperationsPhase();
+        else syncAndRender();
+        return;
+      }
+      if (!state.briefingDoneIds.includes(playerId)) state.briefingDoneIds.push(playerId);
+      Sound.click();
+      if (state.briefingDoneIds.length >= state.players.length) beginOperationsPhase();
+      else syncAndRender();
+    }
+
+    function beginOperationsPhase() {
+      state.phase = 'operations';
+      state.opIdx = 0;
+      rollNextOperation();
+    }
+
+    function rollNextOperation() {
+      if (state.opIdx >= state.opQueue.length) return beginDiscussionPhase();
+      const activeId = state.opQueue[state.opIdx];
+      const activeP = getPlayer(activeId);
+      const n = state.players.length;
+      const usedOpIds = state.opHistory.map(h => h.opId);
+      const hiddenCount = state.opHistory.filter(h => h.hidden).length;
+      const maxHidden = Math.floor(MAX_HIDDEN_RATIO * n);
+
+      let candidates = shuffle(
+        state.settings.enabledOps
+          .map(getOp)
+          .filter(Boolean)
+          .filter(op =>
+            !usedOpIds.includes(op.id) &&
+            n >= op.minPlayers &&
+            state.opHistory.length >= op.minOrder &&
+            !(op.category && activeP.usedOps.some(id => getOp(id)?.category === op.category))
+          )
+      );
+      if (hiddenCount >= maxHidden) {
+        candidates.sort((a, b) => (a.hidden === b.hidden ? 0 : a.hidden ? 1 : -1));
+      }
+
+      const chosen = candidates[0] || getOp('OneRandom');
+      activeP.usedOps.push(chosen.id);
+
+      const opState = {
+        id: chosen.id, playerId: activeId, step: 'intro', hidden: chosen.hidden,
+        pickedIds: [], targetId: null, result: null, sharedWithIds: []
+      };
+
+      if (chosen.id === 'Grudge') {
+        const target = shuffle(state.players.filter(p => p.id !== activeId))[0];
+        activeP.overrideWin = { type: 'Grudge', targetId: target.id };
+        addStatus(activeP, 'Grudge', target.id);
+        addStatus(target, 'GrudgeTarget', activeP.id);
+        opState.targetId = target.id;
+        opState.result = { kind: 'Grudge', targetName: target.name };
+      } else if (chosen.id === 'Infatuation') {
+        const target = shuffle(state.players.filter(p => p.id !== activeId))[0];
+        activeP.overrideWin = { type: 'Infatuation', targetId: target.id };
+        addStatus(activeP, 'Infatuation', target.id);
+        addStatus(target, 'InfatuationTarget', activeP.id);
+        opState.targetId = target.id;
+        opState.result = { kind: 'Infatuation', targetName: target.name };
+      } else if (chosen.id === 'Strain') {
+        activeP.overrideWin = { type: 'Strain' };
+        addStatus(activeP, 'Strain');
+        opState.result = { kind: 'Strain' };
+      } else if (chosen.id === 'Flip') {
+        const oldFac = activeP.faction;
+        const targetFac = oldFac === 'Blue' ? 'Red' : 'Blue';
+        if (setFaction(activeP, targetFac)) {
+          addStatus(activeP, targetFac === 'Red' ? 'Infected' : 'Cured');
+          opState.result = { kind: 'Flip', flipped: true, newFaction: targetFac };
+        } else {
+          opState.result = { kind: 'Flip', flipped: false, newFaction: oldFac };
+        }
+      } else if (chosen.id === 'HiddenOneRandom' || chosen.id === 'OneRandom') {
+        const target = shuffle(state.players.filter(p => p.id !== activeId))[0];
+        opState.targetId = target.id;
+        opState.result = { kind: 'OneRandom', targetName: target.name, seenFaction: checkFaction(target) };
+      } else if (chosen.id === 'TwoFriends') {
+        const others = shuffle(state.players.filter(p => p.id !== activeId));
+        let t1 = null, t2 = null;
+        if (n < 4) {
+          t1 = activeP;
+          t2 = others.find(o => checkInitialFaction(o) === checkInitialFaction(activeP));
+        } else {
+          for (const cand of others) {
+            if (state.players.filter(x => checkInitialFaction(x) === checkInitialFaction(cand)).length > 1) { t1 = cand; break; }
+          }
+          if (t1) t2 = others.find(o => o.id !== t1.id && checkInitialFaction(o) === checkInitialFaction(t1));
+        }
+        opState.result = { kind: 'TwoFriends', names: [t1?.name || others[0]?.name || '—', t2?.name || others[1]?.name || '—'] };
+      } else if (chosen.id === 'OneOfTwo') {
+        const ab = state.players.filter(p => checkFaction(p) === 'Blue').length;
+        const ar = state.players.filter(p => checkFaction(p) === 'Red').length;
+        if (ab === 0 || ar === 0) opState.result = { kind: 'OneOfTwo', allSame: true };
+        else {
+          const others = shuffle(state.players.filter(p => p.id !== activeId));
+          const t1 = others[0];
+          const t2 = others.find(o => o.id !== t1.id && checkFaction(o) !== checkFaction(t1));
+          opState.result = t2
+            ? { kind: 'OneOfTwo', names: shuffle([t1.name, t2.name]) }
+            : { kind: 'OneOfTwo', names: [activeP.name, t1.name] };
+        }
+      }
+
+      const isInteractive = ['Share', 'Detector', 'Swap', 'Defect', 'Undercover', 'InfoForTwo', 'ChooseVoteShield'].includes(chosen.id);
+      opState.step = state.mode === 'local' ? 'intro' : (isInteractive ? 'action' : 'result');
+
+      state.activeOp = opState;
+      localUi.revealedForKey = null; localUi.pickedIds = [];
+      localUi.defectChoice = 'stay'; localUi.shieldChoice = Math.random() > 0.5 ? 'shield' : 'vote';
+
+      state.opHistory.push({
+        playerId: activeId, playerName: activeP.name, opId: chosen.id,
+        opName: chosen.hidden ? 'Agenda Oculta' : chosen.name, hidden: chosen.hidden
+      });
+
+      Sound.flip();
+      syncAndRender();
+      scheduleBotIfNeeded();
+    }
+
+    function handleOpOpenAction() {
+      if (state.phase !== 'operations' || !state.activeOp || state.activeOp.step !== 'intro') return;
+      const isInteractive = ['Share', 'Detector', 'Swap', 'Defect', 'Undercover', 'InfoForTwo', 'ChooseVoteShield'].includes(state.activeOp.id);
+      state.activeOp.step = isInteractive ? 'action' : 'result';
+      Sound.click();
+      syncAndRender();
+    }
+
+    function handleOpSubmit(playerId, payload = {}) {
+      if (state.phase !== 'operations' || !state.activeOp) return;
+      const op = state.activeOp;
+      const activeP = getPlayer(op.playerId);
+
+      if (op.id === 'ChooseVoteShield' && op.step === 'target_action') {
+        if (state.mode === 'online' && playerId !== op.targetId) return;
+        const choice = payload.choice === 'vote' ? 'vote' : 'shield';
+        if (choice === 'shield') activeP.protectedVotes++;
+        else state.votes.push({ forId: activeP.id, fromId: null });
+        Sound.stamp();
+        advanceAfterOp();
+        return;
+      }
+
+      if (state.mode === 'online' && playerId !== op.playerId) return;
+      const picked = (payload.pickedIds || []).map(getPlayer).filter(Boolean);
+
+      if (op.id === 'Share') {
+        if (picked.length < 1) return;
+        const t = picked[0];
+        op.targetId = t.id; op.sharedWithIds = [t.id];
+        op.result = { kind: 'Share', fromName: activeP.name, targetName: t.name, realFaction: activeP.faction };
+        op.step = 'result'; Sound.ding(); syncAndRender();
+      } else if (op.id === 'Detector') {
+        if (picked.length < 2) return;
+        const hasRed = picked.some(p => checkFaction(p) === 'Red');
+        op.result = { kind: 'Detector', names: [picked[0].name, picked[1].name], hasRed };
+        op.step = 'result'; Sound.ding(); syncAndRender();
+      } else if (op.id === 'Swap') {
+        if (picked.length < 1) return;
+        const t = picked[0];
+        op.targetId = t.id;
+        if (hasStatus(activeP, 'Loyal') || hasStatus(t, 'Loyal')) {
+          op.result = { kind: 'Swap', targetName: t.name, cancelled: true };
+        } else {
+          const aF = activeP.faction, tF = t.faction;
+          if (aF !== tF) { addStatus(activeP, 'Swap', t.id); addStatus(t, 'SwapTarget', activeP.id); }
+          t.faction = aF; activeP.faction = tF;
+          op.result = { kind: 'Swap', targetName: t.name, cancelled: false, newFaction: activeP.faction };
+        }
+        op.step = 'result'; Sound.stamp(); syncAndRender();
+      } else if (op.id === 'Defect') {
+        const wantsDefect = !hasStatus(activeP, 'Loyal') && payload.choice === 'defect';
+        if (wantsDefect) {
+          if (activeP.faction === 'Red') {
+            addStatus(activeP, 'RedDefector'); setFaction(activeP, 'Blue');
+            op.result = { kind: 'Defect', defected: true, newFaction: 'Blue', wasRed: true };
+          } else {
+            addStatus(activeP, 'BlueDefector'); setFaction(activeP, 'Red');
+            op.result = { kind: 'Defect', defected: true, newFaction: 'Red', wasRed: false };
+          }
+        } else {
+          op.result = { kind: 'Defect', defected: false, newFaction: activeP.faction };
+        }
+        op.step = 'result'; Sound.stamp(); syncAndRender();
+      } else if (op.id === 'Undercover') {
+        if (picked.length < 1) return;
+        const t = picked[0];
+        op.targetId = t.id;
+        if (t.faction !== checkFaction(t)) op.result = { kind: 'Undercover', targetName: t.name, status: 'lying' };
+        else if (t.faction === 'Red') {
+          let joined = false;
+          if (activeP.faction !== 'Red' && setFaction(activeP, 'Red')) { addStatus(activeP, 'Undercover'); joined = true; }
+          op.result = { kind: 'Undercover', targetName: t.name, status: 'red', joined };
+        } else op.result = { kind: 'Undercover', targetName: t.name, status: 'blue' };
+        op.step = 'result'; Sound.ding(); syncAndRender();
+      } else if (op.id === 'InfoForTwo') {
+        if (picked.length < 1) return;
+        const t = picked[0];
+        op.targetId = t.id; op.sharedWithIds = [t.id];
+        const f1 = checkFaction(activeP), f2 = checkFaction(t);
+        const bothSame = f1 === f2;
+        op.result = { kind: 'InfoForTwo', fromName: activeP.name, targetName: t.name, bothSame, faction: bothSame ? f1 : 'Red' };
+        op.step = 'result'; Sound.ding(); syncAndRender();
+      } else if (op.id === 'ChooseVoteShield') {
+        if (picked.length < 1) return;
+        op.targetId = picked[0].id;
+        op.step = 'target_action';
+        localUi.revealedForKey = null;
+        Sound.flip(); syncAndRender(); scheduleBotIfNeeded();
+      }
+    }
+
+    function handleOpFinish(playerId) {
+      if (state.phase !== 'operations' || !state.activeOp) return;
+      if (state.mode === 'online' && playerId !== state.activeOp.playerId && !Net.isHost) return;
+      Sound.click();
+      advanceAfterOp();
+    }
+
+    function advanceAfterOp() {
+      state.opIdx++;
+      rollNextOperation();
+    }
+
+    function beginDiscussionPhase() {
+      state.phase = 'discussion'; state.activeOp = null;
+      const sec = state.settings.discussionSeconds;
+      state.discussEndAt = sec > 0 ? Date.now() + sec * 1000 : 0;
+      state.discussPausedLeft = null;
+      Sound.gavel(); syncAndRender(); startLocalDiscussTicker();
+    }
+
+    function startLocalDiscussTicker() {
+      if (timers.discuss) clearInterval(timers.discuss);
+      timers.discuss = setInterval(() => {
+        if (state.phase !== 'discussion' || !state.discussEndAt) return;
+        const left = Math.ceil((state.discussEndAt - Date.now()) / 1000);
+        const el = document.getElementById('discussClock');
+        if (el) {
+          el.textContent = formatTime(left);
+          el.style.color = left <= 20 ? '#a61c1c' : (left <= 45 ? '#8a5a00' : '#191815');
+        }
+        if (left <= 10 && left > 0) Sound.tick();
+        if (left <= 0) {
+          clearInterval(timers.discuss); timers.discuss = null;
+          if (Net.isHost || state.mode !== 'online') beginVotingPhase();
+        }
+      }, 1000);
+    }
+
+    function handleToggleDiscussPause() {
+      if (state.phase !== 'discussion' || !state.settings.discussionSeconds) return;
+      if (state.discussEndAt) {
+        state.discussPausedLeft = Math.max(1, Math.ceil((state.discussEndAt - Date.now()) / 1000));
+        state.discussEndAt = 0;
+      } else if (state.discussPausedLeft) {
+        state.discussEndAt = Date.now() + state.discussPausedLeft * 1000;
+        state.discussPausedLeft = null;
+      }
+      Sound.click(); syncAndRender();
+    }
+
+    function beginVotingPhase() {
+      if (timers.discuss) { clearInterval(timers.discuss); timers.discuss = null; }
+      state.phase = 'voting';
+      state.votes = state.votes.filter(v => v.fromId === null);
+      state.votedPlayerIds = [];
+      state.voteQueue = state.players.filter(p => !p.isBot).map(p => p.id);
+      localUi.revealedForKey = null; localUi.pickedIds = [];
+      Sound.gavel();
+      state.players.filter(p => p.isBot).forEach(bot => castBotVote(bot));
+      syncAndRender();
+      checkAllVotesIn();
+    }
+
+    function castBotVote(bot) {
+      if (state.votedPlayerIds.includes(bot.id)) return;
+      state.votedPlayerIds.push(bot.id);
+      if (hasStatus(bot, 'BlueDefector')) return;
+      let pool = state.players.filter(p => p.id !== bot.id);
+      if (bot.overrideWin?.type === 'Grudge') {
+        const g = getPlayer(bot.overrideWin.targetId);
+        if (g) return recordVote(bot, g);
+      }
+      if (bot.faction === 'Red') {
+        const blues = pool.filter(p => p.faction === 'Blue');
+        if (blues.length) pool = blues;
+      }
+      if (pool.length) recordVote(bot, pool[rand(pool.length)]);
+    }
+
+    function recordVote(fromPlayer, targetPlayer) {
+      if (targetPlayer.protectedVotes > 0) targetPlayer.protectedVotes--;
+      else state.votes.push({ forId: targetPlayer.id, fromId: fromPlayer ? fromPlayer.id : null });
+    }
+
+    function handleCastVote(voterId, targetId) {
+      if (state.phase !== 'voting') return;
+      const voter = getPlayer(voterId);
+      if (!voter || state.votedPlayerIds.includes(voterId)) return;
+      state.votedPlayerIds.push(voterId);
+      if (!hasStatus(voter, 'BlueDefector')) {
+        const target = getPlayer(targetId);
+        if (target && target.id !== voter.id) recordVote(voter, target);
+      }
+      Sound.stamp();
+      if (state.mode === 'local') {
+        state.voteQueue.shift(); localUi.revealedForKey = null; localUi.pickedIds = [];
+      }
+      checkAllVotesIn();
+      if (state.phase === 'voting') syncAndRender();
+    }
+
+    function checkAllVotesIn() {
+      if (state.votedPlayerIds.length >= state.players.length) beginVoteResultsPhase();
+    }
+
+    function beginVoteResultsPhase() {
+      state.phase = 'vote_results';
+      const rawBallots = state.votes.map(v => v.forId);
+      const counts = {};
+      rawBallots.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const sorted = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+
+      let sequence = shuffle(rawBallots);
+      if (sorted.length >= 2 && counts[sorted[0]] > counts[sorted[1]]) {
+        const winnerId = sorted[0];
+        const fastVotes = Math.min(Math.max(0, counts[winnerId] - Math.floor((counts[sorted[0]] + counts[sorted[1]]) * 0.5)), counts[winnerId]);
+        const rest = []; let pulled = 0;
+        for (const id of sequence) {
+          if (id === winnerId && pulled < fastVotes) pulled++;
+          else rest.push(id);
+        }
+        sequence = [...rest, ...Array(pulled).fill(winnerId)];
+      }
+
+      state.ballotSequence = sequence;
+      state.ballotShownCount = 0;
+      state.voteKilledId = null;
+
+      if (sorted.length === 1 || (sorted.length > 1 && counts[sorted[0]] !== counts[sorted[1]])) {
+        state.voteKilledId = sorted[0];
+        const killed = getPlayer(state.voteKilledId);
+        if (killed) addStatus(killed, 'Dead');
+      }
+
+      syncAndRender();
+      runBallotRevealStep();
+    }
+
+    function runBallotRevealStep() {
+      if (state.phase !== 'vote_results') return;
+      if (state.ballotShownCount < state.ballotSequence.length) {
+        const delay = state.ballotShownCount === 0 ? 500 : (state.ballotShownCount === state.ballotSequence.length - 1 ? 1050 : 600);
+        timers.reveal = setTimeout(() => {
+          state.ballotShownCount++;
+          Sound.flip(); syncAndRender(); runBallotRevealStep();
+        }, delay);
+      } else {
+        timers.reveal = setTimeout(finalizeEndScreen, 1100);
+      }
+    }
+
+    function finalizeEndScreen() {
+      state.phase = 'end';
+      const killed = state.voteKilledId ? getPlayer(state.voteKilledId) : null;
+      const redCount = state.players.filter(x => x.faction === 'Red').length;
+      const blueWins = (killed !== null && killed.faction !== 'Blue' && !hasStatus(killed, 'Strain')) || (killed === null && redCount === 0);
+      state.winningTeam = (killed && hasStatus(killed, 'Strain')) ? 'Strain' : (blueWins ? 'Blue' : 'Red');
+
+      state.specialResults = [];
+      state.players.forEach(p => {
+        if (hasStatus(p, 'Strain')) state.specialResults.push({ name: p.name, label: 'Bode Expiatório', desc: 'Vencia se fosse preso.', won: playerHasWon(p) });
+        if (hasStatus(p, 'Grudge')) {
+          const t = getPlayer(p.statusTargets['Grudge']);
+          state.specialResults.push({ name: p.name, label: 'Rancor', desc: `Queria ${t ? t.name : '?'} preso.`, won: playerHasWon(p) });
+        }
+        if (hasStatus(p, 'Infatuation')) {
+          const t = getPlayer(p.statusTargets['Infatuation']);
+          state.specialResults.push({ name: p.name, label: 'Paixão', desc: `Queria ${t ? t.name : '?'} vencedor.`, won: playerHasWon(p) });
+        }
+        if (hasStatus(p, 'RedDefector')) state.specialResults.push({ name: p.name, label: 'Desertor da VIRUS', desc: 'Perdia se levasse voto da VIRUS.', won: playerHasWon(p) });
+      });
+
+      if (state.winningTeam === 'Blue') Sound.winBlue();
+      else Sound.winRed();
+      syncAndRender();
+    }
+
+    function handlePlayAgain() {
+      clearTimers();
+      state.phase = 'lobby';
+      state.activeOp = null; state.opHistory = []; state.votes = [];
+      state.votedPlayerIds = []; state.ballotSequence = []; state.voteKilledId = null;
+      Sound.click(); syncAndRender();
+    }
+
+    function scheduleBotIfNeeded() {
+      if (timers.bot) { clearTimeout(timers.bot); timers.bot = null; }
+      if (state.mode === 'online' && !Net.isHost) return;
+      if (state.phase !== 'operations' || !state.activeOp) return;
+      const op = state.activeOp;
+      const actor = getPlayer(op.step === 'target_action' ? op.targetId : op.playerId);
+      if (!actor || !actor.isBot) return;
+
+      timers.bot = setTimeout(() => {
+        if (state.phase !== 'operations' || !state.activeOp) return;
+        const others = shuffle(state.players.filter(p => p.id !== actor.id));
+        if (op.step === 'target_action' && op.id === 'ChooseVoteShield') {
+          return handleOpSubmit(actor.id, { choice: Math.random() > 0.5 ? 'shield' : 'vote' });
+        }
+        if (op.step === 'action') {
+          if (op.id === 'Detector') return handleOpSubmit(actor.id, { pickedIds: [others[0].id, others[1].id] });
+          if (op.id === 'Defect') return handleOpSubmit(actor.id, { choice: Math.random() > 0.65 ? 'defect' : 'stay' });
+          return handleOpSubmit(actor.id, { pickedIds: [others[0].id] });
+        }
+        if (op.step === 'result') handleOpFinish(actor.id);
+      }, 1400);
+    }
+
+    // =========================================================================
+    // 6. SANITIZAÇÃO P2P
+    // =========================================================================
+    function sanitizeStateForPlayer(viewerId) {
+      const revealAll = state.phase === 'end';
+      const players = state.players.map(p => {
+        const isMe = p.id === viewerId;
+        if (revealAll) return { ...p, hasWon: playerHasWon(p) };
+        return {
+          id: p.id, name: p.name, color: p.color, isBot: !!p.isBot, isHost: !!p.isHost,
+          roleId: isMe ? p.roleId : null,
+          faction: isMe ? p.faction : null,
+          initialFaction: isMe ? p.initialFaction : null,
+          virusList: isMe ? p.virusList : null,
+          statuses: isMe ? p.statuses.filter(s => ['Loyal','LyingRed','LyingBlue','FakeBlue','FakeRed','BlueDefector','RedDefector','Strain','Grudge','Infatuation','Infected','Cured','Swap','Undercover'].includes(s)) : []
+        };
+      });
+
+      let activeOp = null;
+      if (state.activeOp) {
+        const op = state.activeOp;
+        const canSee = (op.playerId === viewerId) ||
+          (op.sharedWithIds && op.sharedWithIds.includes(viewerId)) ||
+          (op.step === 'target_action' && op.targetId === viewerId);
+        activeOp = {
+          id: op.hidden && op.playerId !== viewerId ? 'HIDDEN' : op.id,
+          playerId: op.playerId, step: op.step, hidden: op.hidden,
+          targetId: canSee ? op.targetId : null,
+          sharedWithIds: op.sharedWithIds || [],
+          result: canSee ? op.result : null
+        };
+      }
+
+      return {
+        mode: state.mode, phase: state.phase, roomCode: state.roomCode, settings: state.settings,
+        players, briefingDoneIds: state.briefingDoneIds, opQueue: state.opQueue, opIdx: state.opIdx,
+        activeOp, opHistory: state.opHistory, discussEndAt: state.discussEndAt,
+        discussPausedLeft: state.discussPausedLeft, votedPlayerIds: state.votedPlayerIds,
+        ballotSequence: state.ballotSequence, ballotShownCount: state.ballotShownCount,
+        voteKilledId: state.voteKilledId, winningTeam: state.winningTeam,
+        specialResults: state.specialResults, chat: state.chat, viewPlayerId: viewerId
+      };
+    }
+
+    function broadcastState() {
+      if (state.mode !== 'online' || !Net.isHost) return;
+      Net.clientConns.forEach((conn, pid) => {
+        if (conn && conn.open) conn.send({ type: 'state', state: sanitizeStateForPlayer(pid) });
+      });
+    }
+    function syncAndRender() { if (state.mode === 'online' && Net.isHost) broadcastState(); renderAll(); }
+
+    function sendAction(action, payload = {}) {
+      if (state.mode === 'online' && !Net.isHost) {
+        if (Net.hostConn && Net.hostConn.open) Net.hostConn.send({ type: 'action', action, payload, playerId: Net.myPlayerId });
+        else showToast('Sem conexão com o Host.', 'error');
+        return;
+      }
+      executeAction(Net.myPlayerId, action, payload);
+    }
+
+    function executeAction(playerId, action, payload = {}) {
+      switch (action) {
+        case 'briefing_confirm': handleBriefingConfirm(playerId); break;
+        case 'op_open_action': handleOpOpenAction(); break;
+        case 'op_submit': handleOpSubmit(playerId, payload); break;
+        case 'op_finish': handleOpFinish(playerId); break;
+        case 'start_voting': beginVotingPhase(); break;
+        case 'toggle_discuss_pause': handleToggleDiscussPause(); break;
+        case 'cast_vote': handleCastVote(payload.voterId || playerId, payload.targetId); break;
+        case 'play_again': handlePlayAgain(); break;
+        case 'chat': {
+          const sender = getPlayer(playerId);
+          const text = String(payload.text || '').trim().slice(0, 160);
+          if (!sender || !text) break;
+          state.chat.push({ name: sender.name, color: sender.color, text });
+          if (state.chat.length > 60) state.chat.shift();
+          syncAndRender();
+          break;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. WEBRTC / PEERJS
+    // =========================================================================
+    function cleanupPeer() {
+      Net.destroyed = true;
+      if (Net.hostConn) { try { Net.hostConn.close(); } catch {} Net.hostConn = null; }
+      Net.clientConns.forEach(c => { try { c.close(); } catch {} });
+      Net.clientConns.clear();
+      if (Net.peer) { try { Net.peer.destroy(); } catch {} Net.peer = null; }
+      Net.isHost = false; Net.roomCode = null; Net.destroyed = false;
+    }
+
+    function setLobbyStatus(msg, isErr = false) {
+      const el = document.getElementById('homeStatus');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.className = `text-xs font-bold text-center mt-1 ${isErr ? 'text-[#a61c1c]' : 'text-[#1b4965]'}`;
+    }
+
+    function createOnlineRoom() {
+      readProfileFromHome(); cleanupPeer(); clearTimers();
+      if (typeof Peer === 'undefined') return setLobbyStatus('PeerJS não carregou. Cheque sua internet.', true);
+      const code = generateRoomCode();
+      setLobbyStatus(`Abrindo sala ${code}...`);
+      const peer = new Peer(`AGENTETRIPLO-${code}`, { debug: 0 });
+      Net.peer = peer;
+
+      peer.on('open', () => {
+        if (Net.destroyed) return;
+        Net.isHost = true; Net.roomCode = code; Net.myPlayerId = 'host-0';
+        state = createEmptyState();
+        state.mode = 'online'; state.phase = 'lobby'; state.roomCode = code;
+        state.players.push({ id: Net.myPlayerId, name: myProfile.name, color: myProfile.color, isHost: true, isBot: false, statuses: [], statusTargets: {} });
+        showToast(`Sala ${code} pronta.`, 'success'); Sound.ding(); syncAndRender();
+      });
+
+      peer.on('connection', conn => {
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'join') {
+            if (state.phase !== 'lobby') { conn.send({ type: 'error', message: 'Partida já iniciada.' }); return setTimeout(() => conn.close(), 300); }
+            if (state.players.length >= 9) { conn.send({ type: 'error', message: 'Sala cheia (9 máx.).' }); return setTimeout(() => conn.close(), 300); }
+            const pid = 'p-' + Math.random().toString(36).slice(2, 8);
+            const rawName = String(msg.name || 'Agente').trim().slice(0, 18) || 'Agente';
+            const usedC = state.players.map(p => p.color);
+            const color = usedC.includes(msg.color) ? (PROFILE_COLORS.find(c => !usedC.includes(c.hex))?.hex || PROFILE_COLORS[0].hex) : msg.color;
+            Net.clientConns.set(pid, conn);
+            state.players.push({ id: pid, name: rawName, color, isHost: false, isBot: false, statuses: [], statusTargets: {} });
+            conn._playerId = pid;
+            conn.send({ type: 'welcome', playerId: pid });
+            showToast(`${rawName} entrou.`, 'info'); Sound.click(); syncAndRender();
+          } else if (msg.type === 'action') {
+            const pid = conn._playerId || msg.playerId;
+            if (pid) executeAction(pid, msg.action, msg.payload);
+          }
+        });
+        conn.on('close', () => {
+          const pid = conn._playerId; if (!pid) return;
+          Net.clientConns.delete(pid);
+          if (state.phase === 'lobby') {
+            const p = getPlayer(pid);
+            state.players = state.players.filter(x => x.id !== pid);
+            if (p) showToast(`${p.name} saiu.`, 'warn');
+            syncAndRender();
+          }
+        });
+      });
+
+      peer.on('error', err => {
+        if (err && err.type === 'unavailable-id') createOnlineRoom();
+        else setLobbyStatus('Erro: ' + (err.message || err.type), true);
+      });
+    }
+
+    function joinOnlineRoom(codeInput) {
+      readProfileFromHome();
+      const code = String(codeInput || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 4) return setLobbyStatus('Informe os 4 caracteres da sala.', true);
+      cleanupPeer(); clearTimers();
+      setLobbyStatus(`Conectando em ${code}...`);
+      const peer = new Peer(undefined, { debug: 0 });
+      Net.peer = peer;
+
+      peer.on('open', () => {
+        const conn = peer.connect(`AGENTETRIPLO-${code}`, { reliable: true });
+        Net.hostConn = conn;
+        conn.on('open', () => conn.send({ type: 'join', name: myProfile.name, color: myProfile.color }));
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'welcome') {
+            Net.myPlayerId = msg.playerId; Net.roomCode = code; Net.isHost = false;
+            showToast(`Conectado à sala ${code}.`, 'success'); Sound.ding();
+          } else if (msg.type === 'state') {
+            const prevPhase = state.phase;
+            const prevChatLen = state.chat.length;
+            state = msg.state;
+            if (state.chat.length > prevChatLen && !localUi.showChat && prevPhase !== 'home') localUi.unreadChat += (state.chat.length - prevChatLen);
+            if (state.phase === 'discussion' && prevPhase !== 'discussion') startLocalDiscussTicker();
+            renderAll();
+          } else if (msg.type === 'error') {
+            showToast(msg.message, 'error'); setLobbyStatus(msg.message, true); cleanupPeer();
+          }
+        });
+        conn.on('close', () => {
+          if (state.phase !== 'home') { showToast('Host desconectou.', 'error'); leaveToHome(); }
+        });
+      });
+
+      peer.on('error', () => setLobbyStatus(`Sala ${code} não encontrada.`, true));
+    }
+
+    function startLocalLobby() {
+      readProfileFromHome(); cleanupPeer(); clearTimers();
+      state = createEmptyState(); state.mode = 'local'; state.phase = 'lobby';
+      Net.isHost = true; Net.myPlayerId = 'local-0';
+      state.players = [myProfile.name, 'Ana', 'Bruno', 'Carla', 'Diego'].map((name, i) => ({
+        id: `local-${i}`, name, color: PROFILE_COLORS[i % PROFILE_COLORS.length].hex,
+        isHost: i === 0, isBot: false, statuses: [], statusTargets: {}
+      }));
+      Sound.click(); renderAll();
+    }
+
+    function startSoloMode() {
+      readProfileFromHome(); cleanupPeer(); clearTimers();
+      state = createEmptyState(); state.mode = 'solo'; state.phase = 'lobby';
+      Net.isHost = true; Net.myPlayerId = 'solo-0';
+      state.players.push({ id: 'solo-0', name: myProfile.name, color: myProfile.color, isHost: true, isBot: false, statuses: [], statusTargets: {} });
+      for (let i = 0; i < 4; i++) addBotPlayer(true);
+      Sound.click(); renderAll();
+    }
+
+    function addBotPlayer(silent = false) {
+      if (state.players.length >= 9) return showToast('Máximo de 9 jogadores.', 'warn');
+      const used = state.players.map(p => p.name);
+      const name = BOT_NAMES.find(n => !used.includes(n)) || `Bot ${state.players.length + 1}`;
+      const usedC = state.players.map(p => p.color);
+      const color = PROFILE_COLORS.find(c => !usedC.includes(c.hex))?.hex || PROFILE_COLORS[rand(PROFILE_COLORS.length)].hex;
+      state.players.push({ id: 'bot-' + Math.random().toString(36).slice(2, 7), name, color, isHost: false, isBot: true, statuses: [], statusTargets: {} });
+      if (!silent) { Sound.click(); syncAndRender(); }
+    }
+
+    function leaveToHome() {
+      clearTimers(); cleanupPeer(); state = createEmptyState();
+      localUi.showChat = false; localUi.unreadChat = 0; renderAll();
+    }
+
+    function readProfileFromHome() {
+      const inp = document.getElementById('inputMyName');
+      if (inp) {
+        const val = inp.value.trim().slice(0, 18);
+        if (val) myProfile.name = val;
+      }
+      saveProfile();
+    }
+
+    // =========================================================================
+    // 8. TELAS (ESTÉTICA DE DOSSIÊ IMPRESSO / PASTA MANILA)
+    // =========================================================================
+    function renderAll() {
+      const root = document.getElementById('appRoot');
+      const badge = document.getElementById('headerRoomBadge');
+      const btnLeave = document.getElementById('btnLeave');
+
+      btnLeave.classList.toggle('hidden', state.phase === 'home');
+      if (state.mode === 'online' && state.roomCode) {
+        badge.classList.remove('hidden'); badge.classList.add('flex');
+        document.getElementById('headerRoomCode').textContent = state.roomCode;
+      } else {
+        badge.classList.add('hidden'); badge.classList.remove('flex');
+      }
+
+      if (state.phase === 'home') root.innerHTML = renderHome();
+      else if (state.phase === 'lobby') root.innerHTML = renderLobby();
+      else if (state.phase === 'briefing') root.innerHTML = renderBriefing();
+      else if (state.phase === 'operations') root.innerHTML = renderOperations();
+      else if (state.phase === 'discussion') root.innerHTML = renderDiscussion();
+      else if (state.phase === 'voting') root.innerHTML = renderVoting();
+      else if (state.phase === 'vote_results') root.innerHTML = renderVoteResults();
+      else if (state.phase === 'end') root.innerHTML = renderEnd();
+
+      if (state.mode === 'online' && state.phase !== 'home' && state.phase !== 'lobby') {
+        root.insertAdjacentHTML('beforeend', renderChatDrawer());
+      }
+
+      if (window.lucide) lucide.createIcons();
+      bindDynamicEvents();
+    }
+
+    function renderHome() {
+      const params = new URLSearchParams(location.search);
+      const prefillCode = (params.get('sala') || '').toUpperCase().slice(0, 4);
+
+      return `
+      <div class="max-w-3xl mx-auto space-y-6 enter">
+        <!-- MANILA COVER -->
+        <div class="manila p-6 sm:p-8">
+          <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#191815] pb-5">
+            <div>
+              <div class="text-[11px] font-bold tracking-[0.18em] text-[#524d44] uppercase">Processo Nº 07-VIRUS / 1974</div>
+              <h1 class="font-head text-4xl sm:text-6xl font-bold leading-none mt-1 text-[#191815]">Agente Triplo</h1>
+              <p class="font-type text-sm text-[#3d3931] mt-2 max-w-md">
+                Um ou mais agentes da mesa trabalham para a VIRUS. Descubra quem mente antes da votação.
+              </p>
+            </div>
+            <div class="stamp text-[#a61c1c] text-xs sm:text-sm shrink-0">Confidencial</div>
+          </div>
+
+          <!-- IDENTIFICAÇÃO -->
+          <div class="grid sm:grid-cols-2 gap-4 pt-5 items-end">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#3d3931] mb-1">Seu codinome</label>
+              <input id="inputMyName" type="text" maxlength="18" value="${esc(myProfile.name)}" placeholder="Ex: Moraes" class="field" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#3d3931] mb-1.5">Cor da etiqueta</label>
+              <div class="flex flex-wrap gap-2">
+                ${PROFILE_COLORS.map(c => `
+                  <button type="button" data-pick-color="${c.hex}" title="${c.name}"
+                    class="w-7 h-7 border-2 ${myProfile.color === c.hex ? 'border-[#191815] scale-110 shadow-[2px_2px_0_#191815]' : 'border-[#6d6658] opacity-75 hover:opacity-100'}"
+                    style="background:${c.hex}"></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODOS -->
+        <div class="grid sm:grid-cols-2 gap-5">
+          <!-- ONLINE -->
+          <div class="paper p-5 flex flex-col justify-between">
+            <div class="tape"></div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-dashed border-[#8a8272] pb-2">
+                <h2 class="font-head text-2xl font-bold">Online (Sala)</h2>
+                <i data-lucide="radio" class="w-5 h-5 text-[#1b4965]"></i>
+              </div>
+              <p class="text-xs text-[#524d44] leading-relaxed">
+                Cada jogador abre no próprio celular. Papéis e pistas são enviados em segredo direto por WebRTC, sem servidor.
+              </p>
+              <button id="btnCreateOnline" type="button" class="btn-blue w-full py-3 text-sm">
+                Criar sala nova
+              </button>
+              <div class="flex gap-2 pt-1">
+                <input id="inputRoomCode" type="text" maxlength="4" value="${esc(prefillCode)}" placeholder="ABCD"
+                  class="field w-28 text-center tracking-[0.2em] uppercase" />
+                <button id="btnJoinOnline" type="button" class="btn-paper flex-1 py-2.5 text-sm">
+                  Entrar
+                </button>
+              </div>
+              <p id="homeStatus" class="text-xs font-bold text-center"></p>
+            </div>
+          </div>
+
+          <!-- LOCAL + SOLO -->
+          <div class="flex flex-col gap-4">
+            <div class="paper p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between border-b border-dashed border-[#8a8272] pb-1.5 mb-2">
+                  <h2 class="font-head text-xl font-bold">Passa-o-Celular</h2>
+                  <i data-lucide="smartphone" class="w-4 h-4 text-[#a61c1c]"></i>
+                </div>
+                <p class="text-xs text-[#524d44]">Um aparelho na mesa. Tela de bloqueio entre cada jogador.</p>
+              </div>
+              <button id="btnStartLocal" type="button" class="btn-red w-full py-2.5 text-sm mt-3">
+                Iniciar mesa local
+              </button>
+            </div>
+
+            <div class="paper p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between border-b border-dashed border-[#8a8272] pb-1.5 mb-2">
+                  <h2 class="font-head text-xl font-bold">Contra Bots</h2>
+                  <i data-lucide="user-cog" class="w-4 h-4 text-[#191815]"></i>
+                </div>
+                <p class="text-xs text-[#524d44]">Teste todas as 15 operações e papéis sozinho com IA.</p>
+              </div>
+              <button id="btnStartSolo" type="button" class="btn-ink w-full py-2.5 text-sm mt-3">
+                Jogar com bots
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center text-[11px] text-[#b9b2a4] tracking-wider uppercase">
+          15 operações &nbsp;·&nbsp; 8 papéis &nbsp;·&nbsp; 4 presets &nbsp;·&nbsp; sem cadastro
+        </div>
+      </div>`;
+    }
+
+    function renderLobby() {
+      const canEdit = Net.isHost || state.mode !== 'online';
+      const n = state.players.length;
+      const redN = getRedCount(n);
+      const opsCount = state.settings.enabledOps.length;
+      const ready = n >= 3 && opsCount >= n;
+      const shareUrl = state.roomCode ? `${location.origin}${location.pathname}?sala=${state.roomCode}` : '';
+
+      return `
+      <div class="max-w-3xl mx-auto space-y-5 enter">
+        <div class="manila p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#524d44]">
+              ${state.mode === 'online' ? 'Sala online' : state.mode === 'local' ? 'Mesa local' : 'Solo com bots'}
+            </div>
+            <h2 class="font-head text-3xl font-bold text-[#191815]">
+              ${state.roomCode ? `Sala ${state.roomCode}` : 'Preparar Operação'}
+            </h2>
+            <p class="text-xs mt-0.5 text-[#3d3931]">
+              <strong>${n}</strong> agentes · <strong class="text-[#a61c1c]">${redN} VIRUS</strong> · <strong class="text-[#1b4965]">${n - redN} Serviço</strong> · ${opsCount} operações ativas
+            </p>
+          </div>
+          ${state.roomCode ? `
+          <div class="flex flex-wrap gap-2">
+            <button id="btnCopyCode" type="button" class="btn-paper px-3 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar código
+            </button>
+            <button id="btnCopyLink" type="button" data-url="${esc(shareUrl)}" class="btn-blue px-3 py-2 text-xs flex items-center gap-1.5">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> Link convite
+            </button>
+          </div>` : ''}
+        </div>
+
+        <div>
+          <div class="flex gap-1.5">
+            <button data-lobbytab="players" class="dossier-tab ${localUi.lobbyTab === 'players' ? 'bg-[#f3ede0]' : 'bg-[#c9b27e] text-[#3d3931]'}">Agentes (${n}/9)</button>
+            <button data-lobbytab="config" class="dossier-tab ${localUi.lobbyTab === 'config' ? 'bg-[#f3ede0]' : 'bg-[#c9b27e] text-[#3d3931]'}">Operações &amp; Papéis</button>
+          </div>
+
+          <div class="paper p-5">
+            ${localUi.lobbyTab === 'players' ? `
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                ${state.players.map(p => `
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 card-flat">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-7 h-7 border-2 border-[#191815] flex items-center justify-center font-head font-bold text-xs text-[#f3ede0] shrink-0" style="background:${p.color}">${esc(p.name[0]?.toUpperCase() || '?')}</div>
+                      <div class="truncate">
+                        <div class="text-sm font-bold truncate">${esc(p.name)}</div>
+                        <div class="text-[10px] text-[#524d44] uppercase">${p.isHost ? 'Host' : p.isBot ? 'Bot' : 'Conectado'}</div>
+                      </div>
+                    </div>
+                    ${canEdit && state.players.length > 1 && !(state.mode === 'online' && p.isHost) ? `
+                      <button data-remove-player="${p.id}" class="p-1 hover:bg-[#f5d8d6] text-[#524d44] hover:text-[#a61c1c]"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+
+              ${canEdit && n < 9 ? `
+              <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-dashed border-[#8a8272]">
+                ${state.mode === 'local' ? `
+                  <input id="inputNewLocal" type="text" maxlength="18" placeholder="Nome do agente..." class="field flex-1 min-w-[160px]" />
+                  <button id="btnAddLocal" type="button" class="btn-blue px-4 py-2 text-xs">+ Adicionar</button>
+                ` : ''}
+                <button id="btnAddBot" type="button" class="btn-paper px-4 py-2 text-xs flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar bot
+                </button>
+              </div>` : ''}
+            ` : renderLobbyConfig(canEdit)}
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          ${canEdit ? `
+            <button id="btnStartGame" type="button" ${ready ? '' : 'disabled'} class="btn-red w-full sm:w-auto px-10 py-3.5 text-base">
+              Iniciar operação
+            </button>
+            ${n < 5 ? `<p class="text-[11px] text-[#e6cf98]">Ideal: 5 a 9 jogadores (com ${n} já dá para testar).</p>` : ''}
+            ${opsCount < n ? `<p class="text-[11px] text-[#f5d8d6]">Ative pelo menos ${n} operações.</p>` : ''}
+          ` : `
+            <div class="paper px-5 py-2.5 text-xs font-bold">Aguardando o Host iniciar a operação...</div>
+          `}
+        </div>
+      </div>`;
+    }
+
+    function renderLobbyConfig(canEdit) {
+      const s = state.settings;
+      const dis = canEdit ? '' : 'disabled';
+      return `
+      <div class="space-y-5">
+        <div class="grid sm:grid-cols-2 gap-4 pb-4 border-b border-dashed border-[#8a8272]">
+          <div>
+            <label class="block text-[11px] font-bold uppercase mb-1">Tempo de discussão</label>
+            <select id="selDiscussTime" ${dis} class="field">
+              <option value="120" ${s.discussionSeconds === 120 ? 'selected' : ''}>2:00 (padrão)</option>
+              <option value="90" ${s.discussionSeconds === 90 ? 'selected' : ''}>1:30 (rápido)</option>
+              <option value="180" ${s.discussionSeconds === 180 ? 'selected' : ''}>3:00 (longo)</option>
+              <option value="0" ${s.discussionSeconds === 0 ? 'selected' : ''}>Sem limite</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-3 p-3 card-flat cursor-pointer">
+            <input id="chkImperfectVirus" type="checkbox" ${s.imperfectVirusInfo ? 'checked' : ''} ${dis} class="w-4 h-4 accent-[#a61c1c]" />
+            <div>
+              <div class="text-xs font-bold">Info imperfeita da VIRUS</div>
+              <div class="text-[10px] text-[#524d44]">Cada VIRUS vê no máximo 1 aliado</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pb-4 border-b border-dashed border-[#8a8272]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-head text-lg font-bold">Papéis especiais</h3>
+            <div class="flex gap-1.5">
+              ${['Off','Balanced','Custom'].map(m => `
+                <button data-rolemode="${m}" ${dis} class="px-2.5 py-1 border-2 border-[#191815] font-head text-[11px] font-bold ${s.roleMode === m ? 'bg-[#191815] text-[#f3ede0]' : 'bg-[#ebe2ce] text-[#191815]'}">
+                  ${m === 'Off' ? 'Desligado' : m === 'Balanced' ? 'Balanceado' : 'Escolher'}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <p class="text-[11px] text-[#524d44]">
+            ${s.roleMode === 'Off' ? 'Só agentes básicos.' : s.roleMode === 'Balanced' ? 'Distribuídos automaticamente pela curva Gaussiana original.' : 'Ligue ou desligue cada papel.'}
+          </p>
+          ${s.roleMode === 'Custom' ? `
+            <div class="grid sm:grid-cols-2 gap-2">
+              ${ROLES.filter(r => !r.basic).map(r => {
+                const on = s.enabledRoles.includes(r.id);
+                return `<button data-toggle-role="${r.id}" ${dis} class="text-left p-2.5 border-2 border-[#191815] ${on ? 'bg-[#fffcf5]' : 'bg-[#ddd4bf] opacity-55'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold">${esc(r.name)}</span>
+                    ${factionBadge(r.faction)}
+                  </div>
+                  <div class="text-[10px] text-[#524d44] mt-0.5">${esc(r.short)}</div>
+                </button>`;
+              }).join('')}
+            </div>` : ''}
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-head text-lg font-bold">Operações (${s.enabledOps.length}/15)</h3>
+            <div class="flex flex-wrap gap-1.5">
+              ${PRESETS.map(pr => `
+                <button data-preset="${pr.id}" ${dis} class="px-2.5 py-1 border-2 border-[#191815] font-head text-[11px] font-bold ${s.presetId === pr.id ? 'bg-[#a61c1c] text-[#f3ede0]' : 'bg-[#ebe2ce]'}">${esc(pr.name)}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${OPERATIONS.map(op => {
+              const on = s.enabledOps.includes(op.id);
+              return `<button data-toggle-op="${op.id}" ${dis} class="text-left p-2.5 border-2 border-[#191815] ${on ? 'bg-[#fffcf5]' : 'bg-[#ddd4bf] opacity-50'}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold">${esc(op.name)}</span>
+                  <span class="${op.hidden ? 'badge-amber' : 'badge-blue'}">${op.hidden ? 'Oculta' : op.pack === 'DeepCover' ? 'Deep' : 'Base'}</span>
+                </div>
+                <div class="text-[10px] text-[#524d44] mt-1">${esc(op.desc.replace(/\$PLAYER\$/g, 'O agente'))}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderGuardScreen(player, subtitle, key) {
+      return `
+      <div class="max-w-md mx-auto py-6 enter no-select">
+        <div class="manila p-7 text-center space-y-5">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#524d44]">Entregar aparelho para</div>
+          <div class="w-16 h-16 mx-auto border-2 border-[#191815] flex items-center justify-center font-head text-3xl font-bold text-[#f3ede0]" style="background:${player.color}">${esc(player.name[0]?.toUpperCase())}</div>
+          <h2 class="font-head text-4xl font-bold">${esc(player.name)}</h2>
+          <p class="text-xs text-[#3d3931]">${esc(subtitle)}</p>
+          <button id="btnGuardReveal" data-reveal-key="${key}" type="button" class="btn-ink w-full py-4 text-sm flex flex-col items-center gap-1.5">
+            <i data-lucide="fingerprint" class="w-8 h-8"></i>
+            <span>Abrir em segredo</span>
+          </button>
+          <p class="text-[10px] text-[#524d44]">Verifique se ninguém está espiando.</p>
+        </div>
+      </div>`;
+    }
+
+    function renderBriefing() {
+      const meId = state.mode === 'local' ? state.briefingQueue[0] : (state.viewPlayerId || Net.myPlayerId);
+      const me = getPlayer(meId);
+      if (!me) return '';
+
+      if (state.mode === 'local' && localUi.revealedForKey !== `brief-${me.id}`) {
+        return renderGuardScreen(me, 'Seu briefing confidencial está pronto.', `brief-${me.id}`);
+      }
+
+      if (state.mode !== 'local' && state.briefingDoneIds.includes(me.id)) {
+        const done = state.briefingDoneIds.length;
+        return `
+        <div class="max-w-md mx-auto py-8 enter">
+          <div class="paper p-7 text-center space-y-4">
+            <div class="stamp text-[#2f5d3b] text-sm">Confirmado</div>
+            <h2 class="font-head text-2xl font-bold">Briefing lido</h2>
+            <p class="text-xs text-[#524d44]">Aguardando os outros agentes (${done}/${state.players.length})</p>
+            <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+              ${state.players.map(p => `<span class="px-2 py-0.5 text-[11px] font-bold border border-[#191815] ${state.briefingDoneIds.includes(p.id) ? 'bg-[#d9ead3]' : 'bg-[#ebe2ce] text-[#524d44]'}">${esc(p.name)}</span>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      const role = getRole(me.roleId);
+      const isRed = me.faction === 'Red';
+      const vList = me.virusList;
+
+      return `
+      <div class="max-w-lg mx-auto enter">
+        <div class="paper-ruled p-6 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between text-[11px] font-bold uppercase text-[#524d44] border-b-2 border-[#191815] pb-2">
+            <span>Memorando Secreto</span>
+            <span>${esc(me.name)}</span>
+          </div>
+
+          <div class="text-center space-y-2">
+            <div class="text-xs font-bold uppercase tracking-widest text-[#524d44]">Você trabalha para</div>
+            <div class="stamp stamp-slam text-3xl sm:text-4xl ${isRed ? 'text-[#a61c1c]' : 'text-[#1b4965]'}">
+              ${isRed ? 'VIRUS' : 'O SERVIÇO'}
+            </div>
+          </div>
+
+          ${role && !role.basic ? `
+            <div class="p-3.5 bg-[#f5e5c1] border-2 border-[#191815] text-xs space-y-1">
+              <div class="font-head text-sm font-bold text-[#8a5a00]">Papel especial: ${esc(role.name)}</div>
+              <p>${esc(role.special)}</p>
+            </div>
+          ` : `<p class="font-type text-sm leading-relaxed text-center">${esc(role.instructions)}</p>`}
+
+          ${isRed && vList ? `
+            <div class="p-3.5 bg-[#f5d8d6] border-2 border-[#191815] space-y-2 text-xs">
+              <div class="font-head text-xs font-bold uppercase text-[#a61c1c]">Aliados na sua lista da VIRUS:</div>
+              ${vList.names.length ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${vList.names.map(nm => `<span class="px-2.5 py-1 bg-[#a61c1c] text-[#f3ede0] font-bold border border-[#191815]">${esc(nm)}</span>`).join('')}
+                </div>` : `<div class="italic text-[#524d44]">Nenhum nome listado.</div>`}
+              ${vList.note ? `<div class="font-bold text-[#6b4400]">OBS: ${esc(vList.note)}</div>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="text-center text-[11px] text-[#524d44]">
+            Existem <strong>${getRedCount()} agentes da VIRUS</strong> entre os <strong>${state.players.length}</strong> jogadores.
+          </div>
+
+          <button id="btnBriefingConfirm" type="button" class="${isRed ? 'btn-red' : 'btn-blue'} w-full py-3.5 text-sm">
+            ${state.mode === 'local' ? 'Entendi — passar aparelho' : 'Entendi — pronto'}
+          </button>
+        </div>
+      </div>`;
+    }
+
+    function renderOperations() {
+      const op = state.activeOp;
+      if (!op) return '';
+      const activeP = getPlayer(op.playerId);
+      const viewerId = state.viewPlayerId || Net.myPlayerId;
+      const isLocal = state.mode === 'local';
+      const opMeta = op.id === 'HIDDEN' ? { name: 'Agenda Oculta', hidden: true, icon: 'eye-off', desc: '$PLAYER$ recebeu ordens secretas da chefia.' } : getOp(op.id);
+
+      const isActor = isLocal || viewerId === op.playerId;
+      const isTargetActor = isLocal || (op.step === 'target_action' && viewerId === op.targetId);
+      const isSharedViewer = !isLocal && op.sharedWithIds?.includes(viewerId);
+
+      const header = `
+        <div class="flex items-center justify-between text-xs text-[#f3ede0] mb-2">
+          <span class="font-head tracking-wider">Operação ${state.opIdx + 1} / ${state.opQueue.length}</span>
+          <span class="${op.hidden ? 'badge-amber' : 'badge-blue'}">${op.hidden ? 'Agenda Oculta' : 'Pública'}</span>
+        </div>`;
+
+      if (op.step === 'target_action' && op.id === 'ChooseVoteShield') {
+        const targetP = getPlayer(op.targetId);
+        if (isLocal && localUi.revealedForKey !== `cvs-${op.targetId}`) {
+          return renderGuardScreen(targetP, `${activeP.name} entregou a Prova Incriminadora a você.`, `cvs-${op.targetId}`);
+        }
+        if (isTargetActor) {
+          return `<div class="max-w-lg mx-auto enter">${header}
+            <div class="paper p-6 space-y-4">
+              <div class="text-center border-b-2 border-[#191815] pb-3">
+                <div class="text-[11px] font-bold uppercase text-[#8a5a00]">Decisão secreta de ${esc(targetP?.name || '')}</div>
+                <h2 class="font-head text-2xl font-bold mt-1">O que fazer com ${esc(activeP.name)}?</h2>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button data-cvs="vote" class="p-4 border-2 border-[#191815] text-center ${localUi.shieldChoice === 'vote' ? 'bg-[#f5d8d6] shadow-[3px_3px_0_#191815]' : 'bg-[#ebe2ce]'}">
+                  <div class="font-head text-base font-bold text-[#a61c1c]">+1 Voto contra</div>
+                  <div class="text-[10px] text-[#524d44] mt-1">Adiciona voto secreto contra ${esc(activeP.name)}.</div>
+                </button>
+                <button data-cvs="shield" class="p-4 border-2 border-[#191815] text-center ${localUi.shieldChoice === 'shield' ? 'bg-[#d9ead3] shadow-[3px_3px_0_#191815]' : 'bg-[#ebe2ce]'}">
+                  <div class="font-head text-base font-bold text-[#2f5d3b]">+1 Escudo</div>
+                  <div class="text-[10px] text-[#524d44] mt-1">Anula 1 voto que ${esc(activeP.name)} receber.</div>
+                </button>
+              </div>
+              <button id="btnCvsConfirm" class="btn-ink w-full py-3 text-sm">Confirmar</button>
+            </div>
+          </div>`;
+        }
+        return `<div class="max-w-md mx-auto enter">${header}
+          <div class="paper p-7 text-center space-y-2">
+            <h3 class="font-head text-xl font-bold">Decisão em andamento</h3>
+            <p class="text-xs text-[#524d44]">${esc(activeP.name)} passou a Prova Incriminadora para outro agente.</p>
+          </div>
+        </div>`;
+      }
+
+      if (isLocal && op.step === 'intro') {
+        return `<div class="max-w-lg mx-auto enter">${header}
+          <div class="manila p-6 sm:p-7 text-center space-y-4">
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#524d44]">${esc(activeP.name)} recebeu:</div>
+            <h2 class="font-head text-3xl font-bold">${esc(op.hidden ? 'Agenda Oculta' : opMeta.name)}</h2>
+            <p class="font-type text-sm leading-relaxed">
+              ${esc((op.hidden ? '$PLAYER$ recebeu novas ordens secretas. Pode mudar de equipe, ganhar novo objetivo ou receber uma dica.' : opMeta.desc).replace(/\$PLAYER\$/g, activeP.name))}
+            </p>
+            <button id="btnOpOpenAction" class="btn-ink w-full py-3.5 text-sm">Ler em segredo (${esc(activeP.name)})</button>
+          </div>
+        </div>`;
+      }
+
+      if (!isActor && !isSharedViewer) {
+        return `<div class="max-w-lg mx-auto enter">${header}
+          <div class="paper p-7 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto border-2 border-[#191815] flex items-center justify-center font-head text-2xl font-bold text-[#f3ede0]" style="background:${activeP.color}">${esc(activeP.name[0]?.toUpperCase())}</div>
+            <h2 class="font-head text-2xl font-bold">${esc(activeP.name)}</h2>
+            <div class="text-xs font-bold uppercase ${op.hidden ? 'text-[#8a5a00]' : 'text-[#1b4965]'}">${esc(op.hidden ? 'Agenda Oculta' : opMeta.name)}</div>
+            <p class="text-xs text-[#524d44]">${esc(op.hidden ? `${activeP.name} está lendo ordens secretas.` : opMeta.desc.replace(/\$PLAYER\$/g, activeP.name))}</p>
+          </div>
+        </div>`;
+      }
+
+      if (op.step === 'action') {
+        if (activeP.isBot && state.mode !== 'local') {
+          return `<div class="max-w-lg mx-auto enter">${header}
+            <div class="paper p-7 text-center"><p class="text-sm font-bold">${esc(activeP.name)} está executando ${esc(op.hidden ? 'Agenda Oculta' : opMeta.name)}...</p></div>
+          </div>`;
+        }
+        return renderOpActionForm(op, opMeta, activeP, header);
+      }
+
+      return renderOpResult(op, opMeta, activeP, header, isSharedViewer);
+    }
+
+    function renderOpActionForm(op, opMeta, activeP, header) {
+      const others = state.players.filter(p => p.id !== activeP.id);
+      const needCount = op.id === 'Detector' ? 2 : 1;
+
+      if (op.id === 'Defect') {
+        const loyal = hasStatus(activeP, 'Loyal');
+        return `<div class="max-w-lg mx-auto enter">${header}
+          <div class="paper p-6 space-y-4">
+            <div class="text-center border-b-2 border-[#191815] pb-2">
+              <h2 class="font-head text-2xl font-bold">Desertor</h2>
+              <div class="text-[11px] text-[#524d44]">${esc(activeP.name)}</div>
+            </div>
+            ${loyal ? `
+              <p class="text-xs text-center font-bold text-[#1b4965]">Você é Lealista. Sua lealdade impede a deserção.</p>
+              <button id="btnDefectStay" class="btn-blue w-full py-3 text-sm">Continuar</button>
+            ` : `
+              <p class="text-xs leading-relaxed">
+                ${activeP.faction === 'Red'
+                  ? 'Você é da <strong>VIRUS</strong>. Se desertar para o Serviço, perde automaticamente caso leve voto de qualquer agente da VIRUS.'
+                  : 'Você é do <strong>Serviço</strong>. Se desertar para a VIRUS, não poderá votar na fase de acusação.'}
+              </p>
+              <div class="grid grid-cols-2 gap-3">
+                <button data-defect="stay" class="p-3.5 border-2 border-[#191815] font-head font-bold text-sm ${localUi.defectChoice === 'stay' ? 'bg-[#d6e4ee] shadow-[3px_3px_0_#191815]' : 'bg-[#ebe2ce]'}">Permanecer</button>
+                <button data-defect="defect" class="p-3.5 border-2 border-[#191815] font-head font-bold text-sm ${localUi.defectChoice === 'defect' ? 'bg-[#f5d8d6] text-[#a61c1c] shadow-[3px_3px_0_#191815]' : 'bg-[#ebe2ce]'}">Desertar</button>
+              </div>
+              <button id="btnDefectConfirm" class="btn-ink w-full py-3 text-sm">Confirmar decisão</button>
+            `}
+          </div>
+        </div>`;
+      }
+
+      const labels = {
+        Share: 'Escolha 1 agente para ver sua equipe REAL:',
+        Detector: 'Escolha 2 agentes para verificar:',
+        Swap: 'Escolha 1 agente para trocar de equipe:',
+        Undercover: 'Escolha 1 agente para investigar:',
+        InfoForTwo: 'Escolha 1 agente para dividir o resultado:',
+        ChooseVoteShield: 'Escolha quem decide (+1 voto ou escudo):'
+      };
+
+      return `<div class="max-w-lg mx-auto enter">${header}
+        <div class="paper p-6 space-y-4">
+          <div class="text-center border-b-2 border-[#191815] pb-2">
+            <h2 class="font-head text-2xl font-bold">${esc(opMeta.name)}</h2>
+            <p class="text-xs text-[#524d44]">${esc(labels[op.id] || 'Escolha o alvo:')}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${others.map(p => {
+              const sel = localUi.pickedIds.includes(p.id);
+              return `<button data-pick-target="${p.id}" data-max="${needCount}"
+                class="p-2.5 border-2 border-[#191815] flex items-center gap-2 ${sel ? 'bg-[#191815] text-[#f3ede0]' : 'bg-[#fffcf5] text-[#191815]'}">
+                <div class="w-7 h-7 border border-current flex items-center justify-center font-head font-bold text-xs shrink-0" style="background:${p.color};color:#f3ede0">${esc(p.name[0]?.toUpperCase())}</div>
+                <span class="text-xs font-bold truncate">${esc(p.name)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <button id="btnOpSubmitPick" ${localUi.pickedIds.length === needCount ? '' : 'disabled'} class="btn-blue w-full py-3 text-sm">
+            Confirmar (${localUi.pickedIds.length}/${needCount})
+          </button>
+        </div>
+      </div>`;
+    }
+
+    function renderOpResult(op, opMeta, activeP, header, isSharedViewer) {
+      const r = op.result || {};
+      let body = '';
+
+      if (r.kind === 'Grudge') body = `<p class="text-xs">Você agora vence <strong>somente</strong> se prenderem:</p><div class="font-head text-3xl font-bold text-[#a61c1c] my-1">${esc(r.targetName)}</div>`;
+      else if (r.kind === 'Infatuation') body = `<p class="text-xs">Você só vence se esta pessoa vencer:</p><div class="font-head text-3xl font-bold text-[#8a5a00] my-1">${esc(r.targetName)}</div>`;
+      else if (r.kind === 'Strain') body = `<div class="stamp text-[#8a5a00] text-lg mb-2">Bode Expiatório</div><p class="text-xs">Você vence <strong>somente se VOCÊ for preso</strong>. Se conseguir, todos os outros perdem.</p>`;
+      else if (r.kind === 'Flip') body = r.flipped ? `<p class="text-xs mb-2">Código ativado. Sua nova equipe:</p>${factionBadge(r.newFaction, r.newFaction === 'Red' ? 'A VIRUS' : 'O SERVIÇO')}` : `<p class="text-xs font-bold text-[#1b4965]">Você recebeu um código, mas sua lealdade impediu a troca.</p>`;
+      else if (r.kind === 'OneRandom') body = `<p class="text-xs mb-2">Sua fonte informa que <strong>${esc(r.targetName)}</strong> trabalha para:</p>${factionBadge(r.seenFaction, r.seenFaction === 'Red' ? 'A VIRUS' : 'O SERVIÇO')}`;
+      else if (r.kind === 'TwoFriends') body = `<p class="text-xs">As fotos mostram que <strong>${esc(r.names[0])}</strong> e <strong>${esc(r.names[1])}</strong> começaram na <strong>mesma agência</strong>.</p>`;
+      else if (r.kind === 'OneOfTwo') body = r.allSame ? `<p class="text-xs font-bold text-[#8a5a00]">Todos os agentes parecem estar na mesma agência agora.</p>` : `<p class="text-xs">Entre <strong>${esc(r.names[0])}</strong> e <strong>${esc(r.names[1])}</strong>, um é da <strong>VIRUS</strong> e o outro do <strong>Serviço</strong>.</p>`;
+      else if (r.kind === 'Share') body = `<p class="text-xs mb-2">${isSharedViewer ? `<strong>${esc(r.fromName)}</strong> confessou sua equipe REAL:` : `Mostre este resultado só para <strong>${esc(r.targetName)}</strong>:`}</p><div class="text-sm font-bold">${esc(r.fromName)} → ${factionBadge(r.realFaction, r.realFaction === 'Red' ? 'A VIRUS' : 'O SERVIÇO')}</div>`;
+      else if (r.kind === 'Detector') body = `<p class="text-xs mb-2">Sobre <strong>${esc(r.names[0])}</strong> e <strong>${esc(r.names[1])}</strong>:</p><div class="p-3 border-2 border-[#191815] font-bold text-xs ${r.hasRed ? 'bg-[#f5d8d6] text-[#a61c1c]' : 'bg-[#d6e4ee] text-[#1b4965]'}">${r.hasRed ? 'Pelo menos um deles é da VIRUS.' : 'Ambos são leais ao Serviço.'}</div>`;
+      else if (r.kind === 'Swap') body = r.cancelled ? `<p class="text-xs font-bold text-[#8a5a00]">Um de vocês é Lealista. A troca com <strong>${esc(r.targetName)}</strong> foi cancelada.</p>` : `<p class="text-xs mb-2">Troca concluída com <strong>${esc(r.targetName)}</strong>. Sua equipe agora é:</p>${factionBadge(r.newFaction, r.newFaction === 'Red' ? 'A VIRUS' : 'O SERVIÇO')}`;
+      else if (r.kind === 'Defect') body = r.defected ? `<p class="text-xs mb-2">Você desertou. Nova equipe:</p>${factionBadge(r.newFaction, r.newFaction === 'Red' ? 'A VIRUS' : 'O SERVIÇO')}<p class="text-[10px] text-[#8a5a00] mt-2">${r.wasRed ? 'Perde se levar voto da VIRUS.' : 'Você não vota na acusação.'}</p>` : `<p class="text-xs font-bold">Você permaneceu na sua equipe.</p>`;
+      else if (r.kind === 'Undercover') body = r.status === 'lying' ? `<p class="text-xs font-bold text-[#8a5a00]">Resultado inconclusivo sobre <strong>${esc(r.targetName)}</strong> (Infiltrado ou Suspeito).</p>` : r.status === 'red' ? `<p class="text-xs font-bold text-[#a61c1c]"><strong>${esc(r.targetName)}</strong> é da VIRUS. ${r.joined ? 'Você se juntou à VIRUS.' : ''}</p>` : `<p class="text-xs font-bold text-[#1b4965]"><strong>${esc(r.targetName)}</strong> trabalha para o Serviço.</p>`;
+      else if (r.kind === 'InfoForTwo') body = `<p class="text-[11px] text-[#524d44] mb-2">Compartilhado entre <strong>${esc(r.fromName)}</strong> e <strong>${esc(r.targetName)}</strong>:</p><div class="p-3 border-2 border-[#191815] bg-[#fffcf5] text-xs font-bold">${r.bothSame ? `Ambos trabalham para ${r.faction === 'Red' ? 'A VIRUS' : 'O SERVIÇO'}.` : 'Um de vocês é da VIRUS.'}</div>`;
+
+      const canAdvance = !isSharedViewer || Net.isHost || state.mode !== 'online';
+      return `<div class="max-w-lg mx-auto enter">${header}
+        <div class="paper-ruled p-6 text-center space-y-4">
+          <div class="font-head text-xl font-bold border-b-2 border-[#191815] pb-2">${esc(opMeta.name)}</div>
+          <div>${body}</div>
+          ${opMeta.tip ? `<p class="text-[10px] text-[#524d44] italic border-t border-dashed border-[#8a8272] pt-2.5">${esc(opMeta.tip)}</p>` : ''}
+          ${canAdvance ? `<button id="btnOpFinish" class="btn-ink w-full py-3 text-sm">${state.opIdx + 1 >= state.opQueue.length ? 'Ir para discussão' : 'Concluir'}</button>` : `<p class="text-[11px] text-[#524d44]">Aguardando ${esc(activeP.name)} concluir...</p>`}
+        </div>
+      </div>`;
+    }
+
+    function renderDiscussion() {
+      const canControl = Net.isHost || state.mode !== 'online';
+      const left = state.discussEndAt
+        ? Math.max(0, Math.ceil((state.discussEndAt - Date.now()) / 1000))
+        : (state.discussPausedLeft ?? state.settings.discussionSeconds);
+
+      return `
+      <div class="max-w-2xl mx-auto space-y-5 enter">
+        <div class="manila p-6 text-center space-y-3">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-[#524d44]">Fase de Discussão</div>
+          <h2 class="font-head text-3xl font-bold">Quem vai para a prisão?</h2>
+          ${state.settings.discussionSeconds > 0 ? `<div id="discussClock" class="font-head text-6xl font-bold leading-none py-1" style="color:${left <= 20 ? '#a61c1c' : '#191815'}">${formatTime(left)}</div>` : `<div class="text-xs text-[#524d44]">Sem limite de tempo</div>`}
+          ${canControl ? `
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              ${state.settings.discussionSeconds > 0 ? `<button id="btnPauseDiscuss" class="btn-paper px-4 py-2 text-xs">${state.discussEndAt ? 'Pausar' : 'Retomar'}</button>` : ''}
+              <button id="btnGoVote" class="btn-red px-6 py-2 text-xs">Iniciar votação</button>
+            </div>
+          ` : `<p class="text-[11px] text-[#524d44]">O Host pode abrir a votação quando quiser.</p>`}
+        </div>
+
+        <div class="paper p-5 space-y-2">
+          <h3 class="font-head text-sm font-bold uppercase border-b-2 border-[#191815] pb-1.5">Registro das operações</h3>
+          ${state.opHistory.map((h, i) => `
+            <div class="flex items-center justify-between text-xs py-1.5 border-b border-dashed border-[#c2b9a5] last:border-0">
+              <span><strong class="text-[#524d44] mr-2">${String(i+1).padStart(2,'0')}.</strong><strong>${esc(h.playerName)}</strong></span>
+              <span class="${h.hidden ? 'badge-amber' : 'badge-blue'}">${esc(h.opName)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderVoting() {
+      const voterId = state.mode === 'local' ? state.voteQueue[0] : (state.viewPlayerId || Net.myPlayerId);
+      const voter = getPlayer(voterId);
+      if (!voter) return '';
+
+      if (state.mode === 'local' && localUi.revealedForKey !== `vote-${voter.id}`) {
+        return renderGuardScreen(voter, 'Hora do seu voto secreto.', `vote-${voter.id}`);
+      }
+
+      if (state.mode !== 'local' && state.votedPlayerIds.includes(voter.id)) {
+        return `<div class="max-w-md mx-auto py-8 enter">
+          <div class="paper p-7 text-center space-y-3">
+            <div class="stamp text-[#191815] text-sm">Cédula na urna</div>
+            <p class="text-xs text-[#524d44]">Aguardando os outros votos (${state.votedPlayerIds.length}/${state.players.length})</p>
+            <div class="flex flex-wrap justify-center gap-1.5">
+              ${state.players.map(p => `<span class="px-2 py-0.5 text-[11px] font-bold border border-[#191815] ${state.votedPlayerIds.includes(p.id) ? 'bg-[#d9ead3]' : 'bg-[#ebe2ce] text-[#524d44]'}">${esc(p.name)}</span>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      }
+
+      const isDefector = hasStatus(voter, 'BlueDefector');
+      const targets = state.players.filter(p => p.id !== voter.id);
+
+      return `<div class="max-w-lg mx-auto enter">
+        <div class="paper p-6 space-y-4">
+          <div class="text-center border-b-2 border-[#191815] pb-2">
+            <div class="text-[11px] font-bold uppercase text-[#a61c1c]">Voto secreto · ${esc(voter.name)}</div>
+            <h2 class="font-head text-2xl font-bold">${isDefector ? 'Sem direito a voto' : 'Quem você quer prender?'}</h2>
+          </div>
+          ${isDefector ? `
+            <p class="text-xs text-center font-bold text-[#a61c1c]">Como Desertor do Serviço, você perdeu o direito de votar.</p>
+            <button id="btnSkipDefectorVote" data-voter="${voter.id}" class="btn-red w-full py-3 text-sm">Confirmar</button>
+          ` : `
+            <div class="grid grid-cols-2 gap-2">
+              ${targets.map(p => {
+                const sel = localUi.pickedIds[0] === p.id;
+                return `<button data-vote-pick="${p.id}" class="p-2.5 border-2 border-[#191815] flex items-center gap-2 ${sel ? 'bg-[#a61c1c] text-[#f3ede0]' : 'bg-[#fffcf5] text-[#191815]'}">
+                  <div class="w-7 h-7 border border-current flex items-center justify-center font-head font-bold text-xs shrink-0" style="background:${p.color};color:#f3ede0">${esc(p.name[0]?.toUpperCase())}</div>
+                  <span class="text-xs font-bold truncate">${esc(p.name)}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <button id="btnCastVote" data-voter="${voter.id}" ${localUi.pickedIds[0] ? '' : 'disabled'} class="btn-red w-full py-3 text-sm">
+              Prender ${localUi.pickedIds[0] ? esc(getPlayer(localUi.pickedIds[0])?.name || '') : '...'}
+            </button>
+          `}
+        </div>
+      </div>`;
+    }
+
+    function renderVoteResults() {
+      const shown = state.ballotSequence.slice(0, state.ballotShownCount);
+      const tally = {};
+      shown.forEach(id => { tally[id] = (tally[id] || 0) + 1; });
+      const rows = Object.keys(tally)
+        .map(id => ({ player: getPlayer(id), votes: tally[id] }))
+        .filter(r => r.player)
+        .sort((a, b) => b.votes - a.votes);
+      const lastP = shown.length ? getPlayer(shown[shown.length - 1]) : null;
+      const maxVotes = Math.max(1, ...rows.map(r => r.votes));
+
+      return `<div class="max-w-lg mx-auto enter">
+        <div class="manila p-6 space-y-5 text-center">
+          <div class="font-head text-sm font-bold uppercase tracking-widest text-[#524d44]">Apuração (${shown.length}/${state.ballotSequence.length})</div>
+          <div class="h-20 flex items-center justify-center">
+            ${lastP ? `<div class="slip-in px-7 py-3 bg-[#fffcf5] border-2 border-[#191815] shadow-[4px_4px_0_#191815] font-head text-3xl font-bold">${esc(lastP.name)}</div>` : `<span class="text-xs text-[#524d44]">Abrindo cédulas...</span>`}
+          </div>
+          <div class="space-y-2 text-left">
+            ${rows.map(r => `
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-0.5">
+                  <span>${esc(r.player.name)}</span>
+                  <span>${r.votes} voto${r.votes > 1 ? 's' : ''}</span>
+                </div>
+                <div class="h-3.5 bg-[#ebe2ce] border-2 border-[#191815]">
+                  <div class="h-full bg-[#a61c1c] transition-all duration-300" style="width:${(r.votes / maxVotes) * 100}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderEnd() {
+      const killed = state.voteKilledId ? getPlayer(state.voteKilledId) : null;
+      const winners = state.players.filter(p => p.hasWon ?? playerHasWon(p));
+      const losers = state.players.filter(p => !(p.hasWon ?? playerHasWon(p)));
+      const wt = state.winningTeam;
+      const title = wt === 'Blue' ? 'O Serviço venceu' : wt === 'Red' ? 'A VIRUS venceu' : 'Bode Expiatório venceu';
+      const stampColor = wt === 'Blue' ? 'text-[#1b4965]' : wt === 'Red' ? 'text-[#a61c1c]' : 'text-[#8a5a00]';
+      const canRestart = Net.isHost || state.mode !== 'online';
+
+      const card = p => {
+        const role = getRole(p.roleId);
+        return `
+        <div class="p-3 bg-[#fffcf5] border-2 border-[#191815] space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold truncate">${esc(p.name)}</div>
+              <div class="text-[10px] text-[#524d44]">${esc(role.name)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${p.initialFaction !== p.faction ? `<span class="text-[10px] line-through text-[#8a8272]">${p.initialFaction === 'Red' ? 'VIRUS' : 'SERV.'}</span>` : ''}
+              ${factionBadge(p.faction)}
+            </div>
+          </div>
+          ${p.statuses.length ? `<div class="flex flex-wrap gap-1">${p.statuses.map(st => STATUS_INFO[st] ? `<span title="${esc(STATUS_INFO[st].desc)}" class="px-1.5 py-0.5 text-[10px] border border-[#191815] bg-[#ebe2ce] font-semibold">${esc(STATUS_INFO[st].name)}</span>` : '').join('')}</div>` : ''}
+        </div>`;
+      };
+
+      return `
+      <div class="max-w-2xl mx-auto space-y-5 enter">
+        <div class="manila p-6 text-center space-y-3">
+          <div class="stamp stamp-slam text-xs ${stampColor}">${killed ? `${esc(killed.name)} foi preso` : 'Empate — ninguém preso'}</div>
+          <h2 class="font-head text-4xl font-bold">${title}</h2>
+          ${killed ? `<div class="text-xs flex flex-wrap items-center justify-center gap-1.5">Começou em ${factionBadge(killed.initialFaction)} ${killed.initialFaction !== killed.faction ? `→ terminou em ${factionBadge(killed.faction)}` : 'e não mudou de lado.'}</div>` : ''}
+        </div>
+
+        ${state.specialResults.length ? `
+        <div class="paper p-4 space-y-2">
+          <h3 class="font-head text-sm font-bold uppercase border-b-2 border-[#191815] pb-1">Objetivos especiais</h3>
+          ${state.specialResults.map(sr => `
+            <div class="flex items-center justify-between gap-2 text-xs py-1">
+              <span><strong>${esc(sr.name)}</strong> (${esc(sr.label)}) — ${esc(sr.desc)}</span>
+              <span class="font-head font-bold px-2 py-0.5 border border-[#191815] ${sr.won ? 'bg-[#d9ead3] text-[#1e4620]' : 'bg-[#f5d8d6] text-[#a61c1c]'}">${sr.won ? 'Venceu' : 'Perdeu'}</span>
+            </div>
+          `).join('')}
+        </div>` : ''}
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="paper p-4 space-y-2">
+            <h3 class="font-head text-base font-bold text-[#2f5d3b] border-b-2 border-[#191815] pb-1">Vencedores (${winners.length})</h3>
+            ${winners.length ? winners.map(card).join('') : `<p class="text-xs text-[#524d44]">Ninguém.</p>`}
+          </div>
+          <div class="paper p-4 space-y-2">
+            <h3 class="font-head text-base font-bold text-[#a61c1c] border-b-2 border-[#191815] pb-1">Derrotados (${losers.length})</h3>
+            ${losers.length ? losers.map(card).join('') : `<p class="text-xs text-[#524d44]">Ninguém.</p>`}
+          </div>
+        </div>
+
+        <div class="text-center">
+          ${canRestart ? `<button id="btnPlayAgain" class="btn-ink px-8 py-3.5 text-sm">Nova partida</button>` : `<span class="text-xs text-[#f3ede0]">Aguardando o Host...</span>`}
+        </div>
+      </div>`;
+    }
+
+    function renderChatDrawer() {
+      if (!localUi.showChat) {
+        return `<button id="btnToggleChat" class="fixed bottom-4 left-4 z-40 btn-paper px-3.5 py-2 text-xs flex items-center gap-1.5">
+          <i data-lucide="message-square" class="w-3.5 h-3.5"></i> Chat ${localUi.unreadChat ? `(${localUi.unreadChat})` : ''}
+        </button>`;
+      }
+      return `<div class="fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-40 paper flex flex-col max-h-72 enter">
+        <div class="px-3 py-2 bg-[#dcc89c] border-b-2 border-[#191815] flex items-center justify-between">
+          <span class="font-head text-xs font-bold uppercase">Mensagens</span>
+          <button id="btnToggleChat"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="chatScroll" class="p-3 overflow-y-auto space-y-1.5 flex-1 text-xs">
+          ${state.chat.length ? state.chat.map(m => `<div><strong style="color:${m.color}">${esc(m.name)}:</strong> ${esc(m.text)}</div>`).join('') : `<div class="text-[#524d44] text-center py-3">Sem mensagens.</div>`}
+        </div>
+        <form id="chatForm" class="p-2 border-t-2 border-[#191815] flex gap-1.5 bg-[#ebe2ce]">
+          <input id="chatInput" type="text" maxlength="160" placeholder="Escrever..." class="field py-1.5 text-xs flex-1" />
+          <button type="submit" class="btn-ink px-3 py-1 text-xs">OK</button>
+        </form>
+      </div>`;
+    }
+
+    // =========================================================================
+    // 9. EVENTOS
+    // =========================================================================
+    function bindDynamicEvents() {
+      const $ = id => document.getElementById(id);
+
+      document.querySelectorAll('[data-pick-color]').forEach(btn => {
+        btn.onclick = () => { readProfileFromHome(); myProfile.color = btn.dataset.pickColor; saveProfile(); renderAll(); };
+      });
+      if ($('btnCreateOnline')) $('btnCreateOnline').onclick = createOnlineRoom;
+      if ($('btnJoinOnline')) $('btnJoinOnline').onclick = () => joinOnlineRoom($('inputRoomCode').value);
+      if ($('inputRoomCode')) $('inputRoomCode').onkeydown = e => { if (e.key === 'Enter') joinOnlineRoom(e.target.value); };
+      if ($('btnStartLocal')) $('btnStartLocal').onclick = startLocalLobby;
+      if ($('btnStartSolo')) $('btnStartSolo').onclick = startSoloMode;
+
+      if ($('btnCopyCode')) $('btnCopyCode').onclick = () => copyText(state.roomCode, `Código ${state.roomCode} copiado.`);
+      if ($('btnCopyLink')) $('btnCopyLink').onclick = () => copyText($('btnCopyLink').dataset.url, 'Link copiado.');
+      document.querySelectorAll('[data-lobbytab]').forEach(btn => { btn.onclick = () => { localUi.lobbyTab = btn.dataset.lobbytab; renderAll(); }; });
+      document.querySelectorAll('[data-remove-player]').forEach(btn => {
+        btn.onclick = () => { state.players = state.players.filter(p => p.id !== btn.dataset.removePlayer); Sound.click(); syncAndRender(); };
+      });
+      if ($('btnAddBot')) $('btnAddBot').onclick = () => addBotPlayer(false);
+      if ($('btnAddLocal')) $('btnAddLocal').onclick = () => {
+        const nm = $('inputNewLocal').value.trim().slice(0, 18); if (!nm) return;
+        if (state.players.some(p => p.name.toLowerCase() === nm.toLowerCase())) return showToast('Nome repetido.', 'warn');
+        const usedC = state.players.map(p => p.color);
+        const color = PROFILE_COLORS.find(c => !usedC.includes(c.hex))?.hex || PROFILE_COLORS[0].hex;
+        state.players.push({ id: 'local-' + Date.now(), name: nm, color, isHost: false, isBot: false, statuses: [], statusTargets: {} });
+        Sound.click(); renderAll();
+      };
+      if ($('selDiscussTime')) $('selDiscussTime').onchange = e => { state.settings.discussionSeconds = Number(e.target.value); syncAndRender(); };
+      if ($('chkImperfectVirus')) $('chkImperfectVirus').onchange = e => { state.settings.imperfectVirusInfo = !!e.target.checked; syncAndRender(); };
+      document.querySelectorAll('[data-rolemode]').forEach(btn => { btn.onclick = () => { state.settings.roleMode = btn.dataset.rolemode; Sound.click(); syncAndRender(); }; });
+      document.querySelectorAll('[data-toggle-role]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.toggleRole, a = state.settings.enabledRoles;
+          state.settings.enabledRoles = a.includes(id) ? a.filter(x => x !== id) : [...a, id];
+          Sound.click(); syncAndRender();
+        };
+      });
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.onclick = () => {
+          const pr = PRESETS.find(p => p.id === btn.dataset.preset); if (!pr) return;
+          state.settings.presetId = pr.id; state.settings.enabledOps = [...pr.ops];
+          Sound.click(); syncAndRender();
+        };
+      });
+      document.querySelectorAll('[data-toggle-op]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.toggleOp, a = state.settings.enabledOps;
+          state.settings.enabledOps = a.includes(id) ? a.filter(x => x !== id) : [...a, id];
+          state.settings.presetId = null; Sound.click(); syncAndRender();
+        };
+      });
+      if ($('btnStartGame')) $('btnStartGame').onclick = startMatch;
+      if ($('btnGuardReveal')) $('btnGuardReveal').onclick = () => { localUi.revealedForKey = $('btnGuardReveal').dataset.revealKey; Sound.flip(); renderAll(); };
+      if ($('btnBriefingConfirm')) $('btnBriefingConfirm').onclick = () => sendAction('briefing_confirm');
+      if ($('btnOpOpenAction')) $('btnOpOpenAction').onclick = () => sendAction('op_open_action');
+      document.querySelectorAll('[data-pick-target]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.pickTarget, max = Number(btn.dataset.max);
+          if (localUi.pickedIds.includes(id)) localUi.pickedIds = localUi.pickedIds.filter(x => x !== id);
+          else if (localUi.pickedIds.length < max) localUi.pickedIds.push(id);
+          else if (max === 1) localUi.pickedIds = [id];
+          Sound.click(); renderAll();
+        };
+      });
+      if ($('btnOpSubmitPick')) $('btnOpSubmitPick').onclick = () => sendAction('op_submit', { pickedIds: localUi.pickedIds });
+      document.querySelectorAll('[data-defect]').forEach(btn => { btn.onclick = () => { localUi.defectChoice = btn.dataset.defect; Sound.click(); renderAll(); }; });
+      if ($('btnDefectStay')) $('btnDefectStay').onclick = () => sendAction('op_submit', { choice: 'stay' });
+      if ($('btnDefectConfirm')) $('btnDefectConfirm').onclick = () => sendAction('op_submit', { choice: localUi.defectChoice });
+      document.querySelectorAll('[data-cvs]').forEach(btn => { btn.onclick = () => { localUi.shieldChoice = btn.dataset.cvs; Sound.click(); renderAll(); }; });
+      if ($('btnCvsConfirm')) $('btnCvsConfirm').onclick = () => sendAction('op_submit', { choice: localUi.shieldChoice });
+      if ($('btnOpFinish')) $('btnOpFinish').onclick = () => sendAction('op_finish');
+      if ($('btnPauseDiscuss')) $('btnPauseDiscuss').onclick = () => sendAction('toggle_discuss_pause');
+      if ($('btnGoVote')) $('btnGoVote').onclick = () => sendAction('start_voting');
+      document.querySelectorAll('[data-vote-pick]').forEach(btn => { btn.onclick = () => { localUi.pickedIds = [btn.dataset.votePick]; Sound.click(); renderAll(); }; });
+      if ($('btnCastVote')) $('btnCastVote').onclick = () => sendAction('cast_vote', { voterId: $('btnCastVote').dataset.voter, targetId: localUi.pickedIds[0] });
+      if ($('btnSkipDefectorVote')) $('btnSkipDefectorVote').onclick = () => sendAction('cast_vote', { voterId: $('btnSkipDefectorVote').dataset.voter, targetId: null });
+      if ($('btnPlayAgain')) $('btnPlayAgain').onclick = () => sendAction('play_again');
+      if ($('btnToggleChat')) $('btnToggleChat').onclick = () => { localUi.showChat = !localUi.showChat; if (localUi.showChat) localUi.unreadChat = 0; renderAll(); };
+      if ($('chatForm')) $('chatForm').onsubmit = e => {
+        e.preventDefault(); const inp = $('chatInput'); if (!inp.value.trim()) return;
+        sendAction('chat', { text: inp.value.trim() }); inp.value = '';
+      };
+      const cs = $('chatScroll'); if (cs) cs.scrollTop = cs.scrollHeight;
+    }
+
+    function renderRefModal(tab = 'ops') {
+      const body = document.getElementById('refBody');
+      document.querySelectorAll('.dossier-tab').forEach(b => {
+        if (!b.dataset.reftab) return;
+        b.className = `dossier-tab ${b.dataset.reftab === tab ? 'bg-[#f3ede0]' : 'bg-[#c9b27e] text-[#3d3931]'}`;
+      });
+      if (tab === 'ops') {
+        body.innerHTML = OPERATIONS.map(op => `
+          <div class="p-3 bg-[#fffcf5] border-2 border-[#191815] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="font-head text-sm">${esc(op.name)}</strong>
+              <span class="${op.hidden ? 'badge-amber' : 'badge-blue'}">${op.hidden ? 'Oculta' : op.pack === 'DeepCover' ? 'Deep Cover' : 'Base'}</span>
+            </div>
+            <p class="text-xs text-[#3d3931]">${esc(op.desc.replace(/\$PLAYER\$/g, 'O agente'))}</p>
+          </div>`).join('');
+      } else if (tab === 'roles') {
+        body.innerHTML = ROLES.map(r => `
+          <div class="p-3 bg-[#fffcf5] border-2 border-[#191815] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong class="font-head text-sm">${esc(r.name)}</strong>
+              ${factionBadge(r.faction)}
+            </div>
+            <p class="text-xs text-[#3d3931]">${esc(r.special || r.instructions)}</p>
+          </div>`).join('');
+      } else {
+        body.innerHTML = Object.values(STATUS_INFO).map(info => `
+          <div class="p-2.5 bg-[#fffcf5] border-2 border-[#191815]">
+            <strong class="text-xs block">${esc(info.name)}</strong>
+            <span class="text-xs text-[#524d44]">${esc(info.desc)}</span>
+          </div>`).join('');
+      }
+    }
+
+    document.getElementById('btnOpenRules').onclick = () => document.getElementById('modalRules').classList.remove('hidden');
+    document.getElementById('btnOpenRef').onclick = () => { document.getElementById('modalRef').classList.remove('hidden'); renderRefModal('ops'); };
+    document.querySelectorAll('[data-close]').forEach(btn => { btn.onclick = () => document.getElementById(btn.dataset.close).classList.add('hidden'); });
+    document.querySelectorAll('[data-reftab]').forEach(btn => { btn.onclick = () => renderRefModal(btn.dataset.reftab); });
+    document.getElementById('btnMute').onclick = () => {
+      Sound.muted = !Sound.muted;
+      document.getElementById('iconSound').setAttribute('data-lucide', Sound.muted ? 'volume-x' : 'volume-2');
+      if (window.lucide) lucide.createIcons();
+    };
+    document.getElementById('btnLeave').onclick = leaveToHome;
+    document.getElementById('btnCopyRoomHeader').onclick = () => state.roomCode && copyText(state.roomCode, `Código ${state.roomCode} copiado.`);
+
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
